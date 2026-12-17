@@ -1,0 +1,30 @@
+{
+  "id": "01-notifications",
+  "title": "Notifications",
+  "role": "All users",
+  "intro": "",
+  "steps": [
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Notifications",
+      "text": "Click **Notifications**.",
+      "image": "01-notifications/01.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">The Notifications page lists every notification sent to you, newest first.",
+      "image": "01-notifications/02.jpg"
+    },
+    {
+      "kind": "note",
+      "text": "Use the filter buttons (Pending review, Awaiting approval, Approved, Posted, Returned, ...) to see one kind only, and **All** / **Unread** to switch between every notification and the unread ones.",
+      "image": "01-notifications/03.jpg"
+    },
+    {
+      "kind": "note",
+      "text": "Click a notification to open the transaction or request it is about. Click **Mark all as read** to clear the unread counter.",
+      "image": "01-notifications/04.jpg"
+    }
+  ]
+}

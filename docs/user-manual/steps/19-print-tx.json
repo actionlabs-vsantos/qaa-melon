@@ -1,0 +1,46 @@
+{
+  "id": "19-print-tx",
+  "title": "Print a transaction",
+  "role": "All users",
+  "intro": "",
+  "steps": [
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Companies",
+      "text": "Click **Companies**.",
+      "image": "19-print-tx/01.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Transfer",
+      "text": "Click **Transfer**.",
+      "image": "19-print-tx/02.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Actions",
+      "text": "Click **Actions**.",
+      "image": "19-print-tx/03.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "menuitem",
+      "label": "Print transaction",
+      "text": "Select **Print transaction**.",
+      "image": "19-print-tx/04.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">The Transaction detail shows the transaction as it will be printed: parties, certificates cancelled and issued, documents and approvals.",
+      "image": "19-print-tx/05.jpg"
+    },
+    {
+      "kind": "note",
+      "text": "Click **Print** to open it as a PDF in a new tab (print it from there), or **Download PDF** to save the file.",
+      "image": "19-print-tx/06.jpg"
+    }
+  ]
+}

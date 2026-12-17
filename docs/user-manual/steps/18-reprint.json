@@ -1,0 +1,50 @@
+{
+  "id": "18-reprint",
+  "title": "Reprint a certificate",
+  "role": "User",
+  "intro": "",
+  "steps": [
+    {
+      "kind": "note",
+      "text": "A posted certificate can be printed again (e.g. when the printout was damaged). The certificate keeps its number."
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Companies",
+      "text": "Click **Companies**.",
+      "image": "18-reprint/01.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Direct issue",
+      "text": "Click **Direct issue**.",
+      "image": "18-reprint/02.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Actions",
+      "text": "Click **Actions**.",
+      "image": "18-reprint/03.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "menuitem",
+      "label": "Reprint certificate(s)",
+      "text": "Select **Reprint certificate(s)**.",
+      "image": "18-reprint/04.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">The print dialog opens with the certificate's details.",
+      "image": "18-reprint/05.jpg"
+    },
+    {
+      "kind": "note",
+      "text": "Check the print option, print date and signatories, click **Preview**, then **Print Certificate**. The reprint is recorded in the certificate's history.",
+      "image": "18-reprint/06.jpg"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "id": "15-red-add",
+  "title": "Prepare a redemption",
+  "role": "User",
+  "intro": "",
+  "steps": [
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Companies",
+      "text": "Click **Companies**.",
+      "image": "15-red-add/01.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Add a transaction",
+      "text": "Click **Add a transaction**.",
+      "image": "15-red-add/02.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Redemption",
+      "text": "Click **Redemption**.",
+      "image": "15-red-add/03.jpg"
+    },
+    {
+      "kind": "note",
+      "text": "In **Company**, type the company code or name and pick the company in the list.",
+      "image": "15-red-add/04.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Redeemable Preferred",
+      "text": "Click **Redeemable Preferred**.",
+      "image": "15-red-add/05.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "menuitem",
+      "label": "Redeemable Preferred",
+      "text": "Select **Redeemable Preferred**.",
+      "image": "15-red-add/06.jpg"
+    },
+    {
+      "kind": "fill",
+      "fields": [
+        {
+          "label": "(the selected field)",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Cert #1 (500 sh) 1214162505 · Dela Cruz, Juan, Santos",
+      "text": "Click **Cert #1 (500 sh) 1214162505 · Dela Cruz, Juan, Santos**.",
+      "image": "15-red-add/07.jpg"
+    },
+    {
+      "kind": "fill",
+      "fields": [
+        {
+          "label": "0",
+          "value": "200"
+        },
+        {
+          "label": "Field",
+          "value": "50.00"
+        }
+      ]
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Attach File",
+      "text": "Click **Attach File**.",
+      "image": "15-red-add/10.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Submit transaction",
+      "text": "Click **Submit transaction**.",
+      "image": "15-red-add/11.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">The redemption is saved (RED-000421) with status Submitted.",
+      "image": "15-red-add/12.jpg"
+    }
+  ]
+}

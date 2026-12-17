@@ -1,0 +1,25 @@
+{
+  "id": "23-user-edit",
+  "title": "Change a user's roles",
+  "role": "Admin",
+  "intro": "",
+  "steps": [
+    {
+      "kind": "note",
+      "text": "Find the user (type a name or email in **Search**, or filter by **Role** / **Status**). Each row has three icons under ACTIONS: view, edit (pencil) and deactivate / activate.",
+      "image": "23-user-edit/01.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "the edit (pencil) icon",
+      "text": "Click **the edit (pencil) icon**.",
+      "image": "23-user-edit/02.jpg"
+    },
+    {
+      "kind": "note",
+      "text": "Change the role(s) and save. Every change is recorded in the audit trail.",
+      "image": "23-user-edit/03.jpg"
+    }
+  ]
+}

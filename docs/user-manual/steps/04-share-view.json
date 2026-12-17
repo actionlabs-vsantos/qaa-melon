@@ -1,0 +1,55 @@
+{
+  "id": "04-share-view",
+  "title": "Find and view company shares",
+  "role": "All users",
+  "intro": "",
+  "steps": [
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Clear",
+      "text": "Click **Clear**.",
+      "image": "04-share-view/01.jpg"
+    },
+    {
+      "kind": "fill",
+      "fields": [
+        {
+          "label": "Type company code or name",
+          "value": "SAMPLECO12141618"
+        }
+      ]
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Search",
+      "text": "Click **Search**.",
+      "image": "04-share-view/03.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">The list shows each share record of the company: stock type, authorized shares, par value and authorized capital stock.",
+      "image": "04-share-view/04.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Actions",
+      "text": "Click **Actions**.",
+      "image": "04-share-view/05.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "menuitem",
+      "label": "View",
+      "text": "Select **View**.",
+      "image": "04-share-view/06.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">View shows the share balances of the record: authorized, subscribed, issued (paid-up), redeemed and treasury shares.",
+      "image": "04-share-view/07.jpg"
+    }
+  ]
+}

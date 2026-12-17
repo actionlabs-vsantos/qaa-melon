@@ -1,0 +1,34 @@
+{
+  "id": "08-sub-submit",
+  "title": "Submit a subscription for approval",
+  "role": "User",
+  "intro": "",
+  "steps": [
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Companies",
+      "text": "Click **Companies**.",
+      "image": "08-sub-submit/01.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Actions",
+      "text": "Click **Actions**.",
+      "image": "08-sub-submit/02.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "menuitem",
+      "label": "Submit for Approval",
+      "text": "Select **Submit for Approval**.",
+      "image": "08-sub-submit/03.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">The subscription status becomes For Approval and the 1st Level Approver is notified. Payments can no longer be changed.",
+      "image": "08-sub-submit/04.jpg"
+    }
+  ]
+}

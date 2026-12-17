@@ -1,0 +1,60 @@
+{
+  "id": "24-role-view",
+  "title": "View what a role can do",
+  "role": "Admin",
+  "intro": "",
+  "steps": [
+    {
+      "kind": "note",
+      "text": ">The Roles table lists the built-in (System) roles and the custom roles, with the number of users holding each.",
+      "image": "24-role-view/01.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Next",
+      "text": "Click **Next**.",
+      "image": "24-role-view/02.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Next",
+      "text": "Click **Next**.",
+      "image": "24-role-view/03.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Next",
+      "text": "Click **Next**.",
+      "image": "24-role-view/04.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Next",
+      "text": "Click **Next**.",
+      "image": "24-role-view/05.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Actions",
+      "text": "Click **Actions**.",
+      "image": "24-role-view/06.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "menuitem",
+      "label": "View",
+      "text": "Select **View**.",
+      "image": "24-role-view/07.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">View shows the role's permissions per module (List, View, Add, Edit, Approve, Post ...). System roles are read-only.",
+      "image": "24-role-view/08.jpg"
+    }
+  ]
+}

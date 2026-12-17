@@ -1,0 +1,37 @@
+{
+  "id": "21-report-05",
+  "title": "Consolidated Stockholdings",
+  "role": "All users",
+  "intro": "This report shows the current shareholdings (Subscribed Shares) of the company. Blocked: Export/Print unlocks once the preview loads.",
+  "steps": [
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "",
+      "text": "Click ****.",
+      "image": "21-report-05/01.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Consolidated Stockholdings",
+      "text": "Click **Consolidated Stockholdings**.",
+      "image": "21-report-05/02.jpg"
+    },
+    {
+      "kind": "note",
+      "text": "In **Company**, type the company code or name and pick the company. Set the other parameters if needed (stock type, dates, status ...).",
+      "image": "21-report-05/03.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">The preview shows the report's rows (with totals on the last page).",
+      "image": "21-report-05/04.jpg"
+    },
+    {
+      "kind": "note",
+      "text": "Click **Print** to open the report as a PDF, or **Export CSV** to download it for a spreadsheet.",
+      "image": "21-report-05/05.jpg"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "20-tx-history",
+  "title": "Transaction history",
+  "role": "All users",
+  "intro": "",
+  "steps": [
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "",
+      "text": "Click ****.",
+      "image": "20-tx-history/01.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Transaction History",
+      "text": "Click **Transaction History**.",
+      "image": "20-tx-history/02.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">Transaction History lists every transaction of a company, optionally narrowed to a stockholder, a certificate and transaction types.",
+      "image": "20-tx-history/03.jpg"
+    },
+    {
+      "kind": "note",
+      "text": "In **Company**, type the company code or name and pick the company in the list (required).",
+      "image": "20-tx-history/04.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Search",
+      "text": "Click **Search**.",
+      "image": "20-tx-history/05.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">The results list each transaction with its date, type, reference no., certificates and shares. Use the row's Actions to view its details; Print / Download PDF give the list as a PDF.",
+      "image": "20-tx-history/06.jpg"
+    }
+  ]
+}

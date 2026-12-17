@@ -1,0 +1,56 @@
+{
+  "id": "06-mdm-review",
+  "title": "Approve a new company, stockholder or share record",
+  "role": "1st Level Approver",
+  "intro": "",
+  "steps": [
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Company creation",
+      "text": "Click **Company creation**.",
+      "image": "06-mdm-review/01.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Review →",
+      "text": "Click **Review →**.",
+      "image": "06-mdm-review/02.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">The review panel shows the details of the request.",
+      "image": "06-mdm-review/03.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "textarea",
+      "label": "Add a note for the encoder",
+      "text": "Click **Add a note for the encoder**.",
+      "image": "06-mdm-review/04.jpg"
+    },
+    {
+      "kind": "fill",
+      "fields": [
+        {
+          "label": "(the selected field)",
+          "value": "Company details checked"
+        }
+      ],
+      "image": "06-mdm-review/05.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Endorse",
+      "text": "Click **Endorse**.",
+      "image": "06-mdm-review/06.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">A message confirms the decision and the request leaves the queue.",
+      "image": "06-mdm-review/07.jpg"
+    }
+  ]
+}

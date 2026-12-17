@@ -1,0 +1,81 @@
+{
+  "id": "22-audit",
+  "title": "Search the audit trail",
+  "role": "All users",
+  "intro": "",
+  "steps": [
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "",
+      "text": "Click ****.",
+      "image": "22-audit/01.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Activity Audit Trail",
+      "text": "Click **Activity Audit Trail**.",
+      "image": "22-audit/02.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">The Activity Audit Trail lists every action in the system, newest first: who did what, on which record, when, and the outcome.",
+      "image": "22-audit/03.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "User",
+      "text": "Click **User**.",
+      "image": "22-audit/04.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "menuitem",
+      "label": "Entity",
+      "text": "Select **Entity**.",
+      "image": "22-audit/05.jpg"
+    },
+    {
+      "kind": "fill",
+      "fields": [
+        {
+          "label": "Search by user, action or entity",
+          "value": "DIR-000906"
+        }
+      ]
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Search",
+      "text": "Click **Search**.",
+      "image": "22-audit/07.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">Pick what to search in (User, Action or Entity), type the text and click Search. Use the From / To dates to narrow the period.",
+      "image": "22-audit/08.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Actions",
+      "text": "Click **Actions**.",
+      "image": "22-audit/09.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "menuitem",
+      "label": "View",
+      "text": "Select **View**.",
+      "image": "22-audit/10.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">View shows the full entry, including the values before and after the change. Entries cannot be changed or deleted.",
+      "image": "22-audit/11.jpg"
+    }
+  ]
+}

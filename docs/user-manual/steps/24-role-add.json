@@ -1,0 +1,39 @@
+{
+  "id": "24-role-add",
+  "title": "Add a custom role",
+  "role": "Admin",
+  "intro": "",
+  "steps": [
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Add role",
+      "text": "Click **Add role**.",
+      "image": "24-role-add/01.jpg"
+    },
+    {
+      "kind": "fill",
+      "fields": [
+        {
+          "label": "Name",
+          "value": "Report Reader"
+        },
+        {
+          "label": "Description",
+          "value": "Looks up companies and runs reports"
+        }
+      ],
+      "image": "24-role-add/04.jpg"
+    },
+    {
+      "kind": "note",
+      "text": "Tick the permissions the role gives, module by module (use the search box to find a module).",
+      "image": "24-role-add/05.jpg"
+    },
+    {
+      "kind": "note",
+      "text": "Click **Save**. The role can then be given to users in their Edit panel.",
+      "image": "24-role-add/06.jpg"
+    }
+  ]
+}

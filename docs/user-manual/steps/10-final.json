@@ -1,0 +1,54 @@
+{
+  "id": "10-final",
+  "title": "Final (2nd level) approval",
+  "role": "2nd Level Approver",
+  "intro": "",
+  "steps": [
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Approvals",
+      "text": "Click **Approvals**.",
+      "image": "10-final/01.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Review →",
+      "text": "Click **Review →**.",
+      "image": "10-final/02.jpg"
+    },
+    {
+      "kind": "fill",
+      "fields": [
+        {
+          "label": "Add a note for the encoder",
+          "value": "Approved"
+        }
+      ]
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Approve",
+      "text": "Click **Approve**.",
+      "image": "10-final/04.jpg"
+    },
+    {
+      "kind": "fill",
+      "fields": [
+        {
+          "label": "Remarks (Required)",
+          "value": "Approved"
+        }
+      ]
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Approve",
+      "text": "Click **Approve**.",
+      "image": "10-final/06.jpg"
+    }
+  ]
+}

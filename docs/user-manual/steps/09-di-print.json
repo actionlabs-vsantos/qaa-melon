@@ -1,0 +1,62 @@
+{
+  "id": "09-di-print",
+  "title": "Print the certificate",
+  "role": "User",
+  "intro": "",
+  "steps": [
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Companies",
+      "text": "Click **Companies**.",
+      "image": "09-di-print/01.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Direct issue",
+      "text": "Click **Direct issue**.",
+      "image": "09-di-print/02.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Actions",
+      "text": "Click **Actions**.",
+      "image": "09-di-print/03.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "menuitem",
+      "label": "Print certificate(s)",
+      "text": "Select **Print certificate(s)**.",
+      "image": "09-di-print/04.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Preview",
+      "text": "Click **Preview**.",
+      "image": "09-di-print/05.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Print Certificate",
+      "text": "Click **Print Certificate**.",
+      "image": "09-di-print/06.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Close",
+      "text": "Click **Close**.",
+      "image": "09-di-print/07.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">Certificate no. 1 is printed and the direct issue goes to the 1st Level Approver.",
+      "image": "09-di-print/08.jpg"
+    }
+  ]
+}

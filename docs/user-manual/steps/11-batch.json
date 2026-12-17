@@ -1,0 +1,49 @@
+{
+  "id": "11-batch",
+  "title": "Post several transfers at once (batch posting)",
+  "role": "1st Level Approver",
+  "intro": "",
+  "steps": [
+    {
+      "kind": "note",
+      "text": ">Approved transfers have a tick box in the Transfer list (Transactions > Companies > Transfer).",
+      "image": "11-batch/01.jpg"
+    },
+    {
+      "kind": "note",
+      "text": "Tick each transfer to post. The bar above the list shows how many are selected.",
+      "image": "11-batch/02.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Post Batch (1)",
+      "text": "Click **Post Batch (1)**.",
+      "image": "11-batch/03.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">The confirmation lists each transfer with the certificates it cancels and the new certificates it issues.",
+      "image": "11-batch/04.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "checkbox",
+      "label": "I confirm the printed certificates match the numbers in the table.",
+      "text": "Tick **I confirm the printed certificates match the numbers in the table.**.",
+      "image": "11-batch/05.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Post 1 Transaction",
+      "text": "Click **Post 1 Transaction**.",
+      "image": "11-batch/06.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">The transfers are Posted.",
+      "image": "11-batch/07.jpg"
+    }
+  ]
+}

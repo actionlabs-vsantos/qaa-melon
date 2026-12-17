@@ -1,0 +1,98 @@
+// Part VII of the manual: roles, custom roles and FAQ (from "Stock Transfer System User Manual" - roles edition).
+const W = 9746;
+const can = (items) => ({ type: 'bullets', items });
+
+const role = (title, summary, best, yes, no) => ({
+  title,
+  intro: [summary, `**Best for:** ${best}`, { type: 'h3', text: 'What you can do' }, can(yes), { type: 'h3', text: 'What you cannot do' }, can(no)],
+});
+
+module.exports = [
+  {
+    title: 'Roles at a glance',
+    intro: [
+      'Every ability in the system belongs to a role, and the system blocks anything your role does not cover. A person can hold several roles; they then have every right of each of them. Only the User creates and edits business records, only the 1st Level Approver posts, and the Admin manages the system but never touches a transaction.',
+      { type: 'table', headers: ['Ability', 'Admin', 'User', '1st Level Approver', '2nd Level Approver', 'Viewer'], widths: [2846, 1300, 1400, 1400, 1400, 1400], rows: [
+        ['Manage users and roles', 'Yes', 'No', 'No', 'No', 'No'],
+        ['Manage configuration and stock types', 'Yes', 'View only', 'View only', 'View only', 'View only'],
+        ['Create / edit companies, stockholders, share records', 'No', 'Yes', 'View only', 'View only', 'View only'],
+        ['See full (unmasked) TIN', 'No', 'Yes', 'Yes', 'Yes', 'Yes'],
+        ['Prepare and submit transactions and subscriptions', 'No', 'Yes', 'View only', 'View only', 'View only'],
+        ['Record / edit payments', 'No', 'Yes', 'View only', 'View only', 'View only'],
+        ['Print certificates', 'No', 'Yes', 'No', 'No', 'No'],
+        ['Approve at level 1', 'No', 'No', 'Yes', 'No', 'No'],
+        ['Approve at level 2', 'No', 'No', 'No', 'Yes', 'No'],
+        ['Post transactions and subscriptions', 'No', 'No', 'Yes', 'No', 'No'],
+        ['View and generate reports', 'No', 'Yes', 'Yes', 'Yes', 'Yes'],
+        ['View the audit log', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes'],
+      ] },
+      { type: 'h3', text: 'Which role do I need?' },
+      { type: 'table', headers: ['If your job is ...', 'Ask for'], widths: [W - 2600, 2600], rows: [
+        ['Managing users, roles and configuration (IT or access controller)', 'Admin'],
+        ['Encoding companies, stockholders, subscriptions, payments, transfers, certificates', 'User (Stock Transfer Officer)'],
+        ['Reviewing the officers\' work first and posting what is approved (team leader)', '1st Level Approver'],
+        ['Giving final sign-off after a team leader (department head)', '2nd Level Approver'],
+        ['Looking up records, auditing or running reports without changing anything', 'Viewer'],
+        ['A mix none of the above covers', 'Ask an Admin for a custom role'],
+      ] },
+    ],
+  },
+  role('Admin', 'Runs the system itself (people, roles and configuration) and never touches a stock transfer transaction. This is deliberate: an Admin cannot quietly create and approve their own transfers.',
+    'IT or system administrators, or a designated access controller.',
+    ['Add, view, list and edit users, and assign or remove roles on a user.', 'Add, view, list and edit roles, including choosing permissions for custom roles.', 'Add, view, list and edit stock transfer configuration and stock types (in Settings).', 'View and list audit log entries.'],
+    ['Create, edit, submit, approve or post any company, stockholder, share, subscription, payment, transaction or certificate record.', 'Edit or deactivate a built-in role. System roles are read-only; only role assignments on users, or custom roles, can change.', 'Leave the system with nobody able to manage users and roles.']),
+  role('User (Stock Transfer Officer)', 'The day-to-day maker: maintains master data and prepares every kind of business transaction, but cannot approve or post anything. Posting needs a 1st Level Approver, which keeps maker and checker separate.',
+    'Stock Transfer Officers who process companies, stockholders, subscriptions, payments, transfers and certificates.',
+    ['Add, change, view and list companies, share records and stockholders, including the full (unmasked) TIN.', 'Prepare, submit and correct transactions: subscriptions, direct issues, transfers, replacements, voiding, redemptions, company amendments.', 'Record or change payments.', 'Print and reprint certificates, and view and list them.', 'View configuration (read-only).', 'View, list and generate reports; view the audit trail.'],
+    ['Post a transaction or a subscription.', 'Approve, reject or return a transaction at any level.', 'Manage users, roles, stock types or configuration.']),
+  role('1st Level Approver (Team Leader)', 'The first checker, and the only role that posts an approved transaction or subscription. Read-only on every business record.',
+    'Team leaders who review a Stock Transfer Officer\'s work before it becomes final.',
+    ['View configuration, companies, stockholders (with full TIN), share records, transactions, subscriptions, payments and certificates.', 'Endorse or return new master data (companies, stockholders, share records).', 'Approve, reject or return a transaction at level 1.', 'Post an approved transaction (one at a time or several transfers at once).', 'View, list and generate reports; view the audit trail.'],
+    ['Create or edit any company, stockholder, share record, transaction, subscription, payment or certificate.', 'Approve a transaction they submitted themselves (the system checks who submitted it).', 'Approve at level 2.', 'Manage users, roles or configuration.']),
+  role('2nd Level Approver (Head)', 'The final checker for transactions that need a second sign-off, such as voiding. Read-only on business records.',
+    'Department heads or senior officers who give final approval after a 1st Level Approver has reviewed a transaction.',
+    ['View configuration, companies, stockholders (with full TIN), share records, transactions, subscriptions, payments and certificates.', 'Approve, reject or return a transaction at level 2, after it has cleared level 1.', 'View, list and generate reports; view the audit trail.'],
+    ['Create or edit any business record.', 'Post a transaction or subscription (posting is 1st Level Approver only).', 'Approve at level 1, or approve a transaction they submitted themselves.', 'Manage users, roles or configuration.']),
+  role('Viewer', 'Read-only inquiry and reporting access across the system. No write, approval or posting ability anywhere.',
+    'Auditors, compliance reviewers, or anyone who needs to look up records and run reports without changing anything.',
+    ['View and list configuration, companies, stockholders (with full TIN), share records, transactions, subscriptions, payments and certificates.', 'View, list and generate reports.', 'View the audit trail.'],
+    ['Add, change, approve, post or print anything.', 'Manage users, roles or configuration.']),
+  {
+    title: 'Custom roles',
+    intro: [
+      'An Admin can create custom roles by picking any combination of abilities (see Add a custom role in Part VI). These rules apply:',
+      can([
+        '**Mixing duties is allowed.** Custom roles are exempt from the restrictions that keep User, 1st/2nd Level Approver and Admin separate, so an Admin can combine maker and checker permissions when the business genuinely needs it. That is a knowing risk.',
+        '**At least one permission.** A role with none is rejected.',
+        '**Unique name.** Names are compared without regard to upper / lower case.',
+        '**Lock-out guard.** You cannot remove a role\'s ability to manage users and roles if that would leave nobody with it, or if the Admin making the change holds that role.',
+        '**Holder guard.** A role held by an active user cannot be deactivated. Reassign its users first.',
+        '**Built-in roles are locked.** Admin, User, 1st Level Approver, 2nd Level Approver and Viewer cannot be edited, deactivated or reactivated in the app.',
+        '**Everything is logged.** Every create, update, activate and deactivate is recorded in the audit trail and cannot be erased.',
+      ]),
+    ],
+  },
+  {
+    title: 'Frequently asked questions',
+    intro: [
+      { type: 'h3', text: 'I prepared a transaction. Why can\'t I post it?' },
+      'Posting is limited to the 1st Level Approver so that the person who prepares work never finalizes it. Ask your team leader to approve and post it.',
+      { type: 'h3', text: 'Why can\'t a 1st Level Approver approve a transaction they submitted?' },
+      'The system checks who submitted each transaction and blocks self-approval, even if the person\'s role changed partway through the flow.',
+      { type: 'h3', text: 'My new company / stockholder does not appear in the transaction forms.' },
+      'New master data can be used once the 1st Level Approver has endorsed it (Approvals > Company creation / Stockholder creation / Company share creation). Check its status in the Approvals page or your notifications.',
+      { type: 'h3', text: 'A transaction was returned to me. What do I do?' },
+      'Open it from the notification (or the Transactions page), correct it and click **Resubmit for Approval**. The reason for the return is in the notification and in the transaction\'s history.',
+      { type: 'h3', text: 'Can an Admin fix or approve a stuck transaction?' },
+      'No. Admins have no access to business data. A User corrects it and the approvers move it forward.',
+      { type: 'h3', text: 'Can I see a stockholder\'s full TIN?' },
+      'Yes if you are a User, 1st Level Approver, 2nd Level Approver or Viewer. Admins cannot see stockholder data.',
+      { type: 'h3', text: 'Our team needs one person to both prepare and approve. What are the options?' },
+      'Ask an Admin to create a custom role. This is allowed, but it removes the maker-checker separation for that person, so decide it deliberately.',
+      { type: 'h3', text: 'I cannot deactivate a role.' },
+      'It is still held by an active user. Reassign those users to another role, then try again.',
+      { type: 'h3', text: 'Can I delete a record I created by mistake?' },
+      'No. Records are never deleted, so the history stays complete. Deactivate a company or stockholder instead; a transaction is voided, returned or rejected.',
+    ],
+  },
+];

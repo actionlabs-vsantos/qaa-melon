@@ -1,0 +1,131 @@
+{
+  "id": "08-sub-add",
+  "title": "Add a subscription",
+  "role": "User",
+  "intro": "",
+  "steps": [
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Companies",
+      "text": "Click **Companies**.",
+      "image": "08-sub-add/01.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Add a transaction",
+      "text": "Click **Add a transaction**.",
+      "image": "08-sub-add/02.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Subscription",
+      "text": "Click **Subscription**.",
+      "image": "08-sub-add/03.jpg"
+    },
+    {
+      "kind": "note",
+      "text": "In **Company**, type the company code or name and pick the company in the list.",
+      "image": "08-sub-add/04.jpg"
+    },
+    {
+      "kind": "fill",
+      "fields": [
+        {
+          "label": "Field",
+          "value": "1214162505"
+        }
+      ]
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Dela Cruz, Juan, Santos 1214162505",
+      "text": "Click **Dela Cruz, Juan, Santos 1214162505**.",
+      "image": "08-sub-add/06.jpg"
+    },
+    {
+      "kind": "fill",
+      "fields": [
+        {
+          "label": "Select a stock",
+          "value": "Common"
+        },
+        {
+          "label": "Select a stock source",
+          "value": "Original Issue"
+        },
+        {
+          "label": "Select a subscription",
+          "value": "New"
+        },
+        {
+          "label": "Field",
+          "value": "500"
+        },
+        {
+          "label": "Enter payment amount",
+          "value": "200.00"
+        }
+      ]
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Choose date",
+      "text": "Click **Choose date**.",
+      "image": "08-sub-add/12.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "14, Monday, December 14, 2026, Today",
+      "text": "Click **14, Monday, December 14, 2026, Today**.",
+      "image": "08-sub-add/13.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "OK",
+      "text": "Click **OK**.",
+      "image": "08-sub-add/14.jpg"
+    },
+    {
+      "kind": "fill",
+      "fields": [
+        {
+          "label": "Enter OR number",
+          "value": "OR-12141645"
+        }
+      ]
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Attach File",
+      "text": "Click **Attach File**.",
+      "image": "08-sub-add/16.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Attach File",
+      "text": "Click **Attach File**.",
+      "image": "08-sub-add/17.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Submit Transaction",
+      "text": "Click **Submit Transaction**.",
+      "image": "08-sub-add/18.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">The subscription is saved (SUB-001311) as Draft and listed with its payment status (Not fully paid).",
+      "image": "08-sub-add/19.jpg"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "id": "05-holder-add",
+  "title": "Add a stockholder",
+  "role": "User",
+  "intro": "",
+  "steps": [
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Add a record",
+      "text": "Click **Add a record**.",
+      "image": "05-holder-add/01.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Stockholders",
+      "text": "Click **Stockholders**.",
+      "image": "05-holder-add/02.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">The Add stockholder form opens.",
+      "image": "05-holder-add/03.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Individual",
+      "text": "Click **Individual**.",
+      "image": "05-holder-add/04.jpg"
+    },
+    {
+      "kind": "fill",
+      "fields": [
+        {
+          "label": "Individual",
+          "value": "1214162505"
+        },
+        {
+          "label": "Last, First, Middle",
+          "value": "Dela Cruz, Juan, Santos"
+        },
+        {
+          "label": "12-digit number",
+          "value": "284521363000"
+        },
+        {
+          "label": "Street, city, province",
+          "value": "12 Mabini Street, Cebu City"
+        },
+        {
+          "label": "name@example.com",
+          "value": "juan.delacruz@aboitiz.com"
+        },
+        {
+          "label": "Add any other information",
+          "value": "User manual demo stockholder"
+        }
+      ]
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Filipino",
+      "text": "Click **Filipino**.",
+      "image": "05-holder-add/11.jpg"
+    },
+    {
+      "kind": "note",
+      "text": "Click **Save**. The stockholder is sent to the 1st Level Approver.",
+      "image": "05-holder-add/12.jpg"
+    }
+  ]
+}

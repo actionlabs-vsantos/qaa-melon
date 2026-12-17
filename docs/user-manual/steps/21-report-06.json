@@ -1,0 +1,37 @@
+{
+  "id": "21-report-06",
+  "title": "Stockholdings Per Stock Certificate",
+  "role": "All users",
+  "intro": "This report shows the current shareholdings of the company broken down per stock certificate. Blocked: Export/Print unlocks once the preview loads.",
+  "steps": [
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "",
+      "text": "Click ****.",
+      "image": "21-report-06/01.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Stockholdings Per Stock Certificate",
+      "text": "Click **Stockholdings Per Stock Certificate**.",
+      "image": "21-report-06/02.jpg"
+    },
+    {
+      "kind": "note",
+      "text": "In **Company**, type the company code or name and pick the company. Set the other parameters if needed (stock type, dates, status ...).",
+      "image": "21-report-06/03.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">The preview shows the report's rows (with totals on the last page).",
+      "image": "21-report-06/04.jpg"
+    },
+    {
+      "kind": "note",
+      "text": "Click **Print** to open the report as a PDF, or **Export CSV** to download it for a spreadsheet.",
+      "image": "21-report-06/05.jpg"
+    }
+  ]
+}

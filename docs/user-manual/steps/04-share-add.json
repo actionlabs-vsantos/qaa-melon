@@ -1,0 +1,60 @@
+{
+  "id": "04-share-add",
+  "title": "Add a company share record",
+  "role": "User",
+  "intro": "",
+  "steps": [
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Add a record",
+      "text": "Click **Add a record**.",
+      "image": "04-share-add/01.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Company Shares",
+      "text": "Click **Company Shares**.",
+      "image": "04-share-add/02.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">The Add company share form opens.",
+      "image": "04-share-add/03.jpg"
+    },
+    {
+      "kind": "note",
+      "text": "In **Company code**, type the company code or name and pick the company in the list. The company name is filled in.",
+      "image": "04-share-add/04.jpg"
+    },
+    {
+      "kind": "fill",
+      "fields": [
+        {
+          "label": "Stock",
+          "value": "Common"
+        },
+        {
+          "label": "Authorized No. of Shares",
+          "value": "1000000"
+        },
+        {
+          "label": "Stock",
+          "value": "1"
+        }
+      ],
+      "image": "04-share-add/08.jpg"
+    },
+    {
+      "kind": "note",
+      "text": "Check the computed fields (Auth. capital stock = authorized shares × par value).",
+      "image": "04-share-add/09.jpg"
+    },
+    {
+      "kind": "note",
+      "text": "Click **Save**. The share record is sent to the 1st Level Approver.",
+      "image": "04-share-add/10.jpg"
+    }
+  ]
+}

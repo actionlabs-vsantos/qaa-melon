@@ -1,0 +1,82 @@
+{
+  "id": "13-rep-add",
+  "title": "Request a replacement",
+  "role": "User",
+  "intro": "",
+  "steps": [
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Certificates",
+      "text": "Click **Certificates**.",
+      "image": "13-rep-add/01.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Add a transaction",
+      "text": "Click **Add a transaction**.",
+      "image": "13-rep-add/02.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Replacement",
+      "text": "Click **Replacement**.",
+      "image": "13-rep-add/03.jpg"
+    },
+    {
+      "kind": "note",
+      "text": "In **Company code**, type the company code or name and pick the company in the list.",
+      "image": "13-rep-add/04.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Cert #5 (700 sh) 1214162505 · Dela Cruz, Juan, Santos · Common",
+      "text": "Click **Cert #5 (700 sh) 1214162505 · Dela Cruz, Juan, Santos · Common**.",
+      "image": "13-rep-add/05.jpg"
+    },
+    {
+      "kind": "fill",
+      "fields": [
+        {
+          "label": "Select a reason",
+          "value": "Lost/Destroyed"
+        },
+        {
+          "label": "Lost/Destroyed",
+          "value": "Certificate reported lost by the stockholder"
+        }
+      ]
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Attach File",
+      "text": "Click **Attach File**.",
+      "image": "13-rep-add/08.jpg"
+    },
+    {
+      "kind": "fill",
+      "fields": [
+        {
+          "label": "File",
+          "value": "affidavit-of-loss.pdf"
+        }
+      ]
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Replace",
+      "text": "Click **Replace**.",
+      "image": "13-rep-add/09.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">The replacement is saved (REP-000855). Its new certificate is printed next.",
+      "image": "13-rep-add/10.jpg"
+    }
+  ]
+}

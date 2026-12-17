@@ -1,0 +1,37 @@
+{
+  "id": "21-report-11",
+  "title": "Stock Certificate Replacement Report",
+  "role": "All users",
+  "intro": "This report shows all stock certificate replacements of the company, by reason of lost certificate, change of name, and others.",
+  "steps": [
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "",
+      "text": "Click ****.",
+      "image": "21-report-11/01.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "Stock Certificate Replacement Report",
+      "text": "Click **Stock Certificate Replacement Report**.",
+      "image": "21-report-11/02.jpg"
+    },
+    {
+      "kind": "note",
+      "text": "In **Company**, type the company code or name and pick the company. Set the other parameters if needed (stock type, dates, status ...).",
+      "image": "21-report-11/03.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">The preview shows the report's rows (with totals on the last page).",
+      "image": "21-report-11/04.jpg"
+    },
+    {
+      "kind": "note",
+      "text": "Click **Print** to open the report as a PDF, or **Export CSV** to download it for a spreadsheet.",
+      "image": "21-report-11/05.jpg"
+    }
+  ]
+}

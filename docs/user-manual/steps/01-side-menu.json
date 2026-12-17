@@ -1,0 +1,39 @@
+{
+  "id": "01-side-menu",
+  "title": "Use the side menu",
+  "role": "All users",
+  "intro": "",
+  "steps": [
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "",
+      "text": "Click ****.",
+      "image": "01-side-menu/01.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "",
+      "text": "Click ****.",
+      "image": "01-side-menu/02.jpg"
+    },
+    {
+      "kind": "click",
+      "role": "button",
+      "label": "",
+      "text": "Click ****.",
+      "image": "01-side-menu/03.jpg"
+    },
+    {
+      "kind": "note",
+      "text": ">Inquiry, Reports and Settings open a list of their pages. Click a page name to open it.",
+      "image": "01-side-menu/04.jpg"
+    },
+    {
+      "kind": "note",
+      "text": "Click the **«** button next to the system name to collapse the side menu and get more room; click it again to expand it.",
+      "image": "01-side-menu/05.jpg"
+    }
+  ]
+}
