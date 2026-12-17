@@ -44,13 +44,11 @@ export async function buildSanityReport(opts: { date?: string; name?: string; en
   const summary = [
     'Detailed Summary of what was tested today:',
     `- Sanity check of ${env}, run on ${reportDate.slice(5, 7)}/${reportDate.slice(8)}/${reportDate.slice(2, 4)}: ${scenarios.length} sanity scenarios (${scenarios[0].id} to ${scenarios[scenarios.length - 1].id}), ${n} checks in total; ${passed} passed, ${total.failed} failed, ${total.blocked} blocked.`,
-    '- Covered: every test account signs in through PingOne; the Maintenance, Transactions (Subscription, Direct issue, Transfer and the other Add a transaction forms), Approvals, Reports, Inquiry and Settings screens open; the Viewer role has no way to add, approve or change data; every field of the Company, Stockholder, Company Share and Subscription forms takes typing and shows its error messages.',
-    '- Not covered: saving a record or running a full transaction (submit, approve, print, post) was NOT checked. This sanity run was done on the live server with live data, so it only looked at screens and typed into forms, and every form was cancelled. Every write request was blocked and no data was created or changed.',
-    `- Overall: ${passed} of ${n} checks passed (${n ? ((passed / n) * 100).toFixed(1) : 0}%). No defect was found in this run.`,
+    `- Covered: ${modules.map((m) => m.module).join('; ')}.`,
+    `- Overall: ${passed} of ${n} checks passed (${n ? ((passed / n) * 100).toFixed(1) : 0}%). ${bad ? `${total.failed} failed and ${total.blocked} blocked: see the details below.` : 'No defect was found in this run.'}`,
     '',
     'Next Steps:',
-    '- Run the saving and full transaction flows (subscription to certificate, transfer, replacement, approval and posting) on the Dev / test environment, where test data can be created.',
-    '- Repeat this sanity run after each deployment to the live server.',
+    bad ? '- Look into the failed and blocked checks, then rerun the sanity check.' : '- Repeat this sanity run after each deployment.',
   ].join('\n');
 
   const snap: Snapshot = {

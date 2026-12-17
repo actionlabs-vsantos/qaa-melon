@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { db, Track } from './db';
+import { db, Track, projectRoot, onOpen } from './db';
 
 // A scenario suite: scenarios that are NOT test cases, with their own table, tab, runs (runs.track = key, runs.reg_no =
 // "<label> run #n") and stage results. Two suites use it: E2E (server/e2e.ts: long journeys across modules) and Sanity
@@ -51,53 +51,56 @@ export type Suite = ReturnType<typeof createSuite>;
 export function createSuite(cfg: SuiteConfig) {
   const { key, prefix, label } = cfg;
   const T = { scenarios: `${key}_scenarios`, changes: `${key}_changes`, stages: `${key}_stage_results` };
-  db.exec(`
-CREATE TABLE IF NOT EXISTS ${T.scenarios} (
-  id TEXT PRIMARY KEY,
-  title TEXT NOT NULL,
-  area TEXT NOT NULL DEFAULT '',
-  objective TEXT NOT NULL DEFAULT '',
-  preconditions TEXT NOT NULL DEFAULT '',
-  test_data TEXT NOT NULL DEFAULT '',
-  stages TEXT NOT NULL DEFAULT '',
-  expected TEXT NOT NULL DEFAULT '',
-  stories TEXT NOT NULL DEFAULT '',
-  known_issues TEXT NOT NULL DEFAULT '',
-  priority TEXT NOT NULL DEFAULT 'High',
-  notes TEXT NOT NULL DEFAULT '',
-  enabled INTEGER NOT NULL DEFAULT 1,
-  created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS ${T.changes} (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, scenario_id TEXT NOT NULL, field TEXT NOT NULL,
-  old_value TEXT, new_value TEXT, reason TEXT NOT NULL DEFAULT '', at TEXT NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_${T.changes} ON ${T.changes} (scenario_id, id);
-CREATE TRIGGER IF NOT EXISTS ${T.changes}_no_delete BEFORE DELETE ON ${T.changes} BEGIN SELECT RAISE(ABORT, '${T.changes} is a permanent history'); END;
-CREATE TRIGGER IF NOT EXISTS ${T.changes}_no_update BEFORE UPDATE ON ${T.changes} BEGIN SELECT RAISE(ABORT, '${T.changes} is append-only'); END;
-CREATE TABLE IF NOT EXISTS ${T.stages} (
-  run_id INTEGER NOT NULL,
-  scenario_id TEXT NOT NULL,
-  seq INTEGER NOT NULL,
-  name TEXT NOT NULL,
-  status TEXT NOT NULL,              -- Passed | Failed | Known bug | Blocked | Skipped
-  detail TEXT NOT NULL DEFAULT '',
-  known_issue TEXT NOT NULL DEFAULT '',
-  checks TEXT NOT NULL DEFAULT '[]', -- JSON [{ name, status, detail, knownIssue }]
-  duration_ms INTEGER,
-  at TEXT NOT NULL,
-  PRIMARY KEY (run_id, scenario_id, seq)
-);
-`);
-  // Renumbered scenarios: their earlier IDs with the <key>_changes id range each one was in use, JSON
-  // [{ id, from, to }] (rows of <key>_changes with from <= row.id < to), and the first change row of the current ID.
-  const cols = new Set((db.prepare(`PRAGMA table_info(${T.scenarios})`).all() as { name: string }[]).map((c) => c.name));
-  if (!cols.has('id_history')) db.exec(`ALTER TABLE ${T.scenarios} ADD COLUMN id_history TEXT NOT NULL DEFAULT '[]'`);
-  if (!cols.has('id_since')) db.exec(`ALTER TABLE ${T.scenarios} ADD COLUMN id_since INTEGER NOT NULL DEFAULT 0`);
-  // One test case per stage (the export writes a row each): "### <name>" blocks with Pre-conditions: / Test data: /
-  // Steps: / Expected: sections, in stage order (block n = stage n of a run). See parseStageCases in e2e-export.ts.
-  if (!cols.has('stage_cases')) db.exec(`ALTER TABLE ${T.scenarios} ADD COLUMN stage_cases TEXT NOT NULL DEFAULT ''`);
+  // The tables of this suite, in every project database when it is opened.
+  onOpen(() => {
+    db.exec(`
+  CREATE TABLE IF NOT EXISTS ${T.scenarios} (
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    area TEXT NOT NULL DEFAULT '',
+    objective TEXT NOT NULL DEFAULT '',
+    preconditions TEXT NOT NULL DEFAULT '',
+    test_data TEXT NOT NULL DEFAULT '',
+    stages TEXT NOT NULL DEFAULT '',
+    expected TEXT NOT NULL DEFAULT '',
+    stories TEXT NOT NULL DEFAULT '',
+    known_issues TEXT NOT NULL DEFAULT '',
+    priority TEXT NOT NULL DEFAULT 'High',
+    notes TEXT NOT NULL DEFAULT '',
+    enabled INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS ${T.changes} (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, scenario_id TEXT NOT NULL, field TEXT NOT NULL,
+    old_value TEXT, new_value TEXT, reason TEXT NOT NULL DEFAULT '', at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_${T.changes} ON ${T.changes} (scenario_id, id);
+  CREATE TRIGGER IF NOT EXISTS ${T.changes}_no_delete BEFORE DELETE ON ${T.changes} BEGIN SELECT RAISE(ABORT, '${T.changes} is a permanent history'); END;
+  CREATE TRIGGER IF NOT EXISTS ${T.changes}_no_update BEFORE UPDATE ON ${T.changes} BEGIN SELECT RAISE(ABORT, '${T.changes} is append-only'); END;
+  CREATE TABLE IF NOT EXISTS ${T.stages} (
+    run_id INTEGER NOT NULL,
+    scenario_id TEXT NOT NULL,
+    seq INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    status TEXT NOT NULL,              -- Passed | Failed | Known bug | Blocked | Skipped
+    detail TEXT NOT NULL DEFAULT '',
+    known_issue TEXT NOT NULL DEFAULT '',
+    checks TEXT NOT NULL DEFAULT '[]', -- JSON [{ name, status, detail, knownIssue }]
+    duration_ms INTEGER,
+    at TEXT NOT NULL,
+    PRIMARY KEY (run_id, scenario_id, seq)
+  );
+  `);
+    // Renumbered scenarios: their earlier IDs with the <key>_changes id range each one was in use, JSON
+    // [{ id, from, to }] (rows of <key>_changes with from <= row.id < to), and the first change row of the current ID.
+    const cols = new Set((db.prepare(`PRAGMA table_info(${T.scenarios})`).all() as { name: string }[]).map((c) => c.name));
+    if (!cols.has('id_history')) db.exec(`ALTER TABLE ${T.scenarios} ADD COLUMN id_history TEXT NOT NULL DEFAULT '[]'`);
+    if (!cols.has('id_since')) db.exec(`ALTER TABLE ${T.scenarios} ADD COLUMN id_since INTEGER NOT NULL DEFAULT 0`);
+    // One test case per stage (the export writes a row each): "### <name>" blocks with Pre-conditions: / Test data: /
+    // Steps: / Expected: sections, in stage order (block n = stage n of a run). See parseStageCases in e2e-export.ts.
+    if (!cols.has('stage_cases')) db.exec(`ALTER TABLE ${T.scenarios} ADD COLUMN stage_cases TEXT NOT NULL DEFAULT ''`);
+  });
 
   const ID = new RegExp(`^${prefix}-\\d+$`);
   const idNo = (col: string) => `CAST(SUBSTR(${col}, ${prefix.length + 2}) AS INTEGER)`;
@@ -105,13 +108,13 @@ CREATE TABLE IF NOT EXISTS ${T.stages} (
 
   // ---- automation link ----
 
-  const DIR = path.resolve(__dirname, '..', 'tests', cfg.dir);
+  const specDir = () => path.join(projectRoot(), 'tests', cfg.dir);
   const TITLE = new RegExp(`\\btest(?:\\.\\w+)?\\(\\s*['"\`](${prefix}-\\d+)\\b`, 'g');
 
   /** Scenarios with a spec in tests/<dir>/ whose test title starts with their ID. */
   function automatedIds(): Set<string> {
     const ids = new Set<string>();
-    if (!fs.existsSync(DIR)) return ids;
+    if (!fs.existsSync(specDir())) return ids;
     const walk = (dir: string) => {
       for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
         const p = path.join(dir, e.name);
@@ -119,7 +122,7 @@ CREATE TABLE IF NOT EXISTS ${T.stages} (
         else if (/\.spec\.ts$/.test(e.name)) for (const m of fs.readFileSync(p, 'utf8').matchAll(TITLE)) ids.add(m[1]);
       }
     };
-    walk(DIR);
+    walk(specDir());
     return ids;
   }
 

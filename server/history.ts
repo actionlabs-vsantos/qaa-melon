@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { db, DATA_DIR, SIT_RUNS } from './db';
+import { db, dataDir, SIT_RUNS } from './db';
 
 type Row = Record<string, any>;
 export type Kind = 'Bug' | 'Blocked';
@@ -166,7 +166,7 @@ export function issues() {
 /** Keep dated snapshots of the database (the history lives only there). The newest 20 are kept. */
 export function backupDb(reason: string) {
   try {
-    const dir = path.join(DATA_DIR, 'backups');
+    const dir = path.join(dataDir(), 'backups');
     fs.mkdirSync(dir, { recursive: true });
     const stamp = now().replace(/[:.]/g, '-').slice(0, 19);
     const file = path.join(dir, `dashboard-${stamp}-${reason}.db`);

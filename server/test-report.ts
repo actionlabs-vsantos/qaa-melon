@@ -422,7 +422,7 @@ function bottleneckDrafts(f: Facts) {
   return rows;
 }
 
-const SYSTEM = `You write the narrative parts of a daily Test Report for ${project.appLabel()}, for project stakeholders.
+const SYSTEM = () => `You write the narrative parts of a daily Test Report for ${project.appLabel()}, for project stakeholders.
 Each report covers the period since the previous report; the earlier reports are kept in the history, so write about THIS period only and do not repeat their history.
 You get the facts as JSON: the counts per module, what was executed in the period, the case status changes since the previous report, test preparation work, open defects, blocked cases with their reasons and the previous report's bottlenecks.
 - "summary": plain text, the Executive Summary. Start with the line "Detailed Summary of what was tested today:", then 2-6 "- " bullets (what was executed in the period by module, results, test preparation work if any, one line of overall progress and rates). If there is a previous report, then an empty line, "Changes since the last report (<its date>):" and "- " bullets of the status changes (regressions first; "- No test case status changed." if none). Then an empty line, "Next Steps:" and 2-6 "- " bullets. Use only the facts given; cite case IDs as ranges like "TC-101 to TC-105".
@@ -471,7 +471,7 @@ export async function reportPlan(body: ReportInput) {
     actualStart: f.firstRun ? dayOf(new Date(f.firstRun)) : '', lastExecution: f.lastRun ? dayOf(new Date(f.lastRun)) : '',
     testLead: exportSettings().executedBy,
     summary: summaryDraft(f), bottlenecks: bottleneckDrafts(f),
-    prompt: { system: SYSTEM, text: promptText(f) },
+    prompt: { system: SYSTEM(), text: promptText(f) },
   };
 }
 

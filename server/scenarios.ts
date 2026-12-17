@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import JSZip from 'jszip';
-import { db, NOT_TRASHED } from './db';
+import { db, NOT_TRASHED, onOpen } from './db';
 import { groupsForExport, joinNames } from './groups';
 import { codesOf, storyCriteria } from './story-refs';
 import { clip } from './ai';
@@ -11,17 +11,19 @@ import * as project from './project';
 // Test scenarios: high-level descriptions of the functionality to test, written from the user stories of the chosen
 // group(s) once a sprint's stories are final. Not pre-generated: the tester picks groups and presses Generate. Every
 // generated set is kept (the "TS Archive") and can be edited, exported to the team's Test Scenario workbook or deleted.
-db.exec(`
-CREATE TABLE IF NOT EXISTS test_scenario_sets (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, group_ids TEXT NOT NULL DEFAULT '[]', group_names TEXT NOT NULL DEFAULT '',
-  project_name TEXT NOT NULL DEFAULT '', project_description TEXT NOT NULL DEFAULT '', doc_date TEXT NOT NULL DEFAULT '',
-  created_by TEXT NOT NULL DEFAULT '', reviewed_by TEXT NOT NULL DEFAULT '', rows TEXT NOT NULL DEFAULT '[]',
-  source TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, updated_at TEXT NOT NULL
-);
-`);
+onOpen(() => {
+  db.exec(`
+  CREATE TABLE IF NOT EXISTS test_scenario_sets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, group_ids TEXT NOT NULL DEFAULT '[]', group_names TEXT NOT NULL DEFAULT '',
+    project_name TEXT NOT NULL DEFAULT '', project_description TEXT NOT NULL DEFAULT '', doc_date TEXT NOT NULL DEFAULT '',
+    created_by TEXT NOT NULL DEFAULT '', reviewed_by TEXT NOT NULL DEFAULT '', rows TEXT NOT NULL DEFAULT '[]',
+    source TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+  );
+  `);
+});
 
 const LAYOUT = path.resolve(__dirname, 'templates', 'test-scenario-layout.xlsx');
-const PROJECT = project.projectName();
+const PROJECT = () => project.projectName();
 const PRIORITIES = ['High', 'Medium', 'Low'];
 type Row = Record<string, any>;
 
@@ -113,7 +115,7 @@ function storiesOf(groupIds: number[], groupNames: string[]): { stories: StoryIn
 
 const NO_CODE = 'NONE'; // the prompt's code for the cases with no requirement ID
 
-const SYSTEM = `You are a senior QA analyst writing TEST SCENARIOS for ${project.appLabel()}.
+const SYSTEM = () => `You are a senior QA analyst writing TEST SCENARIOS for ${project.appLabel()}.
 A test scenario is a HIGH-LEVEL description of a functionality or feature to be tested - not a step-by-step test case.
 You get one or more user stories. Answer from the text given only: do not use tools or read files.
 From each user story (its acceptance criteria, scope and notes) write the scenarios a tester must cover:
@@ -171,7 +173,7 @@ export function scenarioPrompt(body: Row) {
     `Write the test scenarios for these ${stories.length} user stor${stories.length === 1 ? 'y' : 'ies'}.`,
     ...stories.map((s) => `=== ${s.code || NO_CODE} ===\n${storyFacts(s)}`),
   ].join('\n\n');
-  return { system: SYSTEM, text, stories: stories.map((s) => s.code || NO_CODE) };
+  return { system: SYSTEM(), text, stories: stories.map((s) => s.code || NO_CODE) };
 }
 
 function chosenStories(body: Row) {
@@ -226,7 +228,7 @@ export async function generateScenarioSet(body: Row) {
   const at = now();
   const r = db.prepare(`INSERT INTO test_scenario_sets (name, group_ids, group_names, project_name, project_description, doc_date, created_by, reviewed_by, rows, source, created_at, updated_at)
     VALUES (?, ?, ?, ?, '', ?, ?, '', ?, ?, ?, ?)`)
-    .run(name, JSON.stringify(groupIds), groupNames, PROJECT, today(), text(body?.createdBy, 100), JSON.stringify(rows),
+    .run(name, JSON.stringify(groupIds), groupNames, PROJECT(), today(), text(body?.createdBy, 100), JSON.stringify(rows),
       source + (skipped.length ? `; other sprints left out: ${skipped.join(', ')}` : ''), at, at);
   return getScenarioSet(Number(r.lastInsertRowid));
 }
@@ -251,7 +253,7 @@ export async function buildScenarioWorkbook(id: number): Promise<{ buffer: Buffe
   const sheetPath = 'xl/worksheets/sheet1.xml'; // "Test Scenarios"
   let xml = await zip.file(sheetPath)!.async('string');
 
-  const project = set.project_name || PROJECT;
+  const project = set.project_name || PROJECT();
   xml = setCell(xml, 'A1', `${project.toUpperCase()} TEST SCENARIO`);
   xml = setCell(xml, 'A3', project);
   xml = setCell(xml, 'A5', set.project_description);

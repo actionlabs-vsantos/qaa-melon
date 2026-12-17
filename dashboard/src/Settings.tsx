@@ -79,7 +79,7 @@ function ExportSettingsPanel() {
 export default function SettingsPage() {
   return (
     <div className="settings-page">
-      <Section title="Automation" hint="PingOne sign-in retry, auto-review and auto-fix of failed runs"><AutomationSettingsPanel /></Section>
+      <Section title="Automation" hint="Sign-in retry, auto-review and auto-fix of failed runs"><AutomationSettingsPanel /></Section>
       <Section title="Export results" hint="Executed By name, automation details, RTM remarks"><ExportSettingsPanel /></Section>
       <Section title="Backup" hint="Back up the QA data to a local folder and Google Drive, by hand or on a schedule"><BackupSettingsPanel /></Section>
       <Section title="Jira connection" hint="Read-only link to a Jira board for the AI Terminal's Jira board panel"><JiraSettingsPanel /></Section>

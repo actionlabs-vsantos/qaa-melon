@@ -1,3 +1,5 @@
+import { withProject } from './project';
+
 export interface TestCase {
   id: string; module: string; feature: string; name: string; description: string;
   preconditions: string; test_data: string; steps: string; expected: string;
@@ -422,7 +424,7 @@ export const api = {
   backup: () => req<BackupStatus>('/api/backup'),
   saveBackupSettings: (b: Partial<BackupSettings>) => req<BackupStatus>('/api/backup/settings', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }),
   runBackup: () => post('/api/backup/run') as Promise<{ result: { file: string; size: number; warnings: string[] }; status: BackupStatus }>,
-  backupUrl: (name: string) => `/api/backup/file/${encodeURIComponent(name)}`,
+  backupUrl: (name: string) => withProject(`/api/backup/file/${encodeURIComponent(name)}`),
   importCases: () => post('/api/import') as Promise<{ imported: number }>,
   importFile: async (file: File, dryRun: boolean): Promise<ImportPreview> => {
     const res = await fetch(`/api/import/upload${dryRun ? '?dryRun=1' : ''}`, {

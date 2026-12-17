@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const TESTS_DIR = path.resolve(__dirname, '..', 'tests');
+import { projectRoot } from './db';
 
 // A test case counts as automated when a spec has a test whose title starts with its ID,
 // or (tests made in a loop with a `${id} ...` title) when its ID opens a row of the loop's table: ['TC-700', ...].
@@ -22,6 +22,7 @@ export function automatedIds(): Set<string> {
       }
     }
   };
-  walk(TESTS_DIR);
+  const testsDir = path.join(projectRoot(), 'tests');
+  if (fs.existsSync(testsDir)) walk(testsDir);
   return ids;
 }

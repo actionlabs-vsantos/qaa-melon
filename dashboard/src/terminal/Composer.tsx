@@ -1,14 +1,15 @@
 // The message box with its own state: typing re-renders only this component, never the message list. The draft is
 // kept in localStorage (shared by the AI Terminal tab and the floating chat), written shortly after typing stops.
+import { projectKey } from '../project';
 import { forwardRef, memo, ReactNode, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { ImageRef } from './client';
 import { AttachButton, PendingImages, useImageAttach } from './Attachments';
 import { SpellTextarea } from './SpellTextarea';
 import { Icon } from './icons';
 
-const DRAFT_KEY = 'sts-dashboard:ai.draft';
-const readDraft = () => { try { const r = localStorage.getItem(DRAFT_KEY); return r === null ? '' : String(JSON.parse(r)); } catch { return ''; } };
-const writeDraft = (t: string) => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(t)); } catch { /* storage unavailable */ } };
+const draftKey = () => projectKey('ai.draft'); // per project, looked up each time
+const readDraft = () => { try { const r = localStorage.getItem(draftKey()); return r === null ? '' : String(JSON.parse(r)); } catch { return ''; } };
+const writeDraft = (t: string) => { try { localStorage.setItem(draftKey(), JSON.stringify(t)); } catch { /* storage unavailable */ } };
 
 /** The draft, saved 300 ms after the last change (and at once when the page or the composer goes away). */
 function useDraft() {

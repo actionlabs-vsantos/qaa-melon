@@ -1,6 +1,11 @@
 import { createRoot } from 'react-dom/client';
-import App from './App';
+import ProjectShell from './ProjectShell';
+import { installProjectFetch } from './project';
+import { SERVICE_URL } from './terminal/client';
 import './styles.css';
+
+// Every request names the project shown in the side menu (see project.ts).
+installProjectFetch(SERVICE_URL);
 
 // A drag that starts inside a modal (e.g. selecting text) and ends on the backdrop fires a click
 // on the backdrop. Ignore such clicks so the modal only closes when the press also began there.
@@ -13,4 +18,4 @@ document.addEventListener('click', (e) => {
   }
 }, true);
 
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(<ProjectShell />);

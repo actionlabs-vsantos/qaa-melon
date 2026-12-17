@@ -1,7 +1,8 @@
 import express from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
-import { db, NOT_TRASHED, LATEST_RUN, SIT_RUNS } from './db';
+import { db, NOT_TRASHED, LATEST_RUN, SIT_RUNS, withProject, hasProject, onOpen } from './db';
+import { listProjects, createProject, updateProject, projectExists, ProjectError } from './projects';
 import { importTestCases, backfillWorkbookColumns, importUpload, ImportError } from './import';
 import { updateCase, createCase, nextCaseId, CASE_FIELDS, CaseError } from './cases';
 import { automatedIds } from './automation';
@@ -22,7 +23,7 @@ import { storyList, saveStoryTitle, dailyUpdate } from './report';
 import { listStories, getStory, saveStory, deleteStory, renameStory, StoryError, STORY_STATUSES } from './stories';
 import { sprintCalendar, syncSprints } from './sprints';
 import { jiraSettings, saveJiraSettings, testJira, listBoards, boardView, boardBugs, getIssue, JiraError } from './jira';
-import { startRun, rerunRun, cancelRun, activeRunId, ARTIFACTS_DIR } from './runner';
+import { startRun, rerunRun, cancelRun, activeRunId, runningRun, artifactsDir } from './runner';
 import { aiTerminalStatus, startAiTerminal } from './ai-terminal';
 import { automationSettings, saveAutomationSettings } from './automation-settings';
 import { backupStatus, saveBackupSettings, runBackup, backupFile, startBackupScheduler, BackupError } from './backup';import { getReview, queueReview, nextReview, startReview, finishReview, AutoReviewError } from './auto-review';
@@ -39,16 +40,34 @@ import { CATEGORIES, listTestData, testDataSecret, createTestData, updateTestDat
 
 const app = express();
 app.use(express.json({ limit: '2mb' })); // an auto-review report carries the diff of its fixes
-app.use('/artifacts', express.static(ARTIFACTS_DIR));
+// Every request names its project (header x-melon-project, or ?project= where a header cannot be sent: images,
+// downloads, event streams). The routes then work on that project's database and folders (server/db.ts).
+app.use((req, res, next) => {
+  const slug = String(req.get('x-melon-project') ?? req.query.project ?? '');
+  // The project list itself is not about one project (and must work while a remembered project is gone).
+  if (!slug || req.path.startsWith('/api/projects')) return next();
+  if (!projectExists(slug)) return res.status(404).json({ error: `Project "${slug}" not found` });
+  withProject(slug, next);
+});
 
-// The workbook in test-cases/ seeds an empty database once. After that the dashboard owns the test cases.
-if ((db.prepare('SELECT COUNT(*) c FROM test_cases').get() as { c: number }).c === 0) {
-  console.log(`Imported ${importTestCases().length} test cases`);
-}
-backfillWorkbookColumns();
+// Projects: the side menu lists them; a new one starts empty (its own folder, .env, tests and database).
+app.get('/api/projects', (_req, res) => res.json(listProjects()));
+app.post('/api/projects', (req, res) => res.json(createProject(req.body ?? {})));
+app.put('/api/projects/:slug', (req, res) => res.json(updateProject(String(req.params.slug), req.body ?? {})));
 
-backfillHistory();
-backupDb('startup');
+app.use('/artifacts', (req, res, next) => (hasProject() ? express.static(artifactsDir())(req, res, next) : res.status(400).json({ error: 'No project selected' })));
+
+// When a project's database is opened (first request after start): a workbook in its test-cases/ folder seeds an empty
+// database once (after that the dashboard owns the test cases), then the history backfill and a start-up backup.
+onOpen(() => {
+  if ((db.prepare('SELECT COUNT(*) c FROM test_cases').get() as { c: number }).c === 0) {
+    const n = importTestCases().length;
+    if (n) console.log(`Imported ${n} test cases`);
+  }
+  backfillWorkbookColumns();
+  backfillHistory();
+  backupDb('startup');
+});
 
 type Row = Record<string, any>;
 const byIdNumber = 'CAST(SUBSTR(%s, 4) AS INTEGER)';
@@ -513,7 +532,8 @@ app.get('/api/runs/:id', (req, res) => {
   res.json({ ...run, log: String(run.log).slice(-20000), results });
 });
 
-app.get('/api/status', (_req, res) => res.json({ activeRunId: activeRunId() }));
+// activeRunId = this project's run; running = the run of any project (one at a time), for the AI Terminal's checks.
+app.get('/api/status', (_req, res) => res.json({ activeRunId: hasProject() ? activeRunId() : null, running: runningRun() }));
 
 // body: { ids?: string[], module?: string, headed?: boolean }; no ids/module = every automated case
 app.post('/api/runs', (req, res) => {
@@ -676,6 +696,11 @@ if (fs.existsSync(DIST)) {
   app.use(express.static(DIST));
   app.get(/^\/(?!api|artifacts).*/, (_req, res) => res.sendFile(path.join(DIST, 'index.html')));
 }
+
+// Errors a route did not catch itself, e.g. a request without a project: JSON, with the status the error carries.
+app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  res.status(err instanceof ProjectError ? err.status : 500).json({ error: err.message });
+});
 
 const PORT = Number(process.env.DASHBOARD_PORT ?? 3001);
 app.listen(PORT, () => console.log(`Dashboard API on http://localhost:${PORT}`));

@@ -1,16 +1,18 @@
-import { db, NOT_TRASHED } from './db';
+import { db, NOT_TRASHED, onOpen } from './db';
 import { recordNote } from './history';
 
 // Groups (tags) of test cases, e.g. "Sprint 1". A case can be in any number of groups. The export can be limited to one or
 // more groups, and its default file name comes from their names. Deleting a group only removes the grouping, never a case.
-db.exec(`
-CREATE TABLE IF NOT EXISTS case_groups (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE COLLATE NOCASE, created_at TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS case_group_members (
-  group_id INTEGER NOT NULL, test_case_id TEXT NOT NULL, added_at TEXT NOT NULL, PRIMARY KEY (group_id, test_case_id)
-);
-`);
+onOpen(() => {
+  db.exec(`
+  CREATE TABLE IF NOT EXISTS case_groups (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE COLLATE NOCASE, created_at TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS case_group_members (
+    group_id INTEGER NOT NULL, test_case_id TEXT NOT NULL, added_at TEXT NOT NULL, PRIMARY KEY (group_id, test_case_id)
+  );
+  `);
+});
 
 export class GroupError extends Error {
   constructor(message: string, public status = 400) { super(message); }

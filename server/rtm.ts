@@ -233,7 +233,7 @@ function compliance(cases: Case[], bugs: Map<string, string>) {
 
 // ---- API ----
 
-const SYSTEM = `You write the "Test Case details" column of a Requirements Traceability Matrix for ${project.appLabel()}.
+const SYSTEM = () => `You write the "Test Case details" column of a Requirements Traceability Matrix for ${project.appLabel()}.
 For each requirement you get its test cases (ID | feature | test case name). Group them into test scenarios: high-level functionality to test, not steps.
 - Usually 2-8 scenarios per requirement; fewer for small ones. Group related cases; keep the order of the case IDs where you can.
 - "title": short, Title Case, like "Edit, Deactivate and Remove User Account" or "Role-Based Access After SSO Login". No IDs or numbering in the title.
@@ -263,7 +263,7 @@ export async function rtmPlan() {
     noCases: sheet.data.filter((d) => !byCode.has(d.code.toUpperCase())).map((d) => d.code),
     notInRtm: [...notInRtm.entries()].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })).map(([code, ids]) => ({ code, cases: idRanges(ids) })),
     unlinked, remarks: exportSettings().rtmRemarks,
-    prompt: { system: SYSTEM, text },
+    prompt: { system: SYSTEM(), text },
   };
 }
 

@@ -26,6 +26,7 @@ import E2EPage from './E2E';
 import UamPage from './Uam';
 import { api, caseFields, TestCase, Run, RunDetail, HistoryItem, CaseGroup, RegressionOverview, UserStorySummary } from './api';
 import { statusLabel } from './status';
+import type { Project } from './project';
 
 const ShellPage = lazy(() => import('./Shell')); // xterm.js is large, only load it when the tab opens
 
@@ -47,7 +48,7 @@ const fmtDur = (ms?: number | null) => {
 const runDuration = (r: Run) =>
   r.finished_at ? fmtDur(new Date(r.finished_at).getTime() - new Date(r.started_at).getTime()) : 'running…';
 
-export default function App() {
+export default function App({ project }: { project: Project }) {
   const [reg, setReg] = useState<RegressionOverview | null>(null);
   const [tab, setTab] = usePersisted<'cases' | 'runs' | 'regression' | 'e2e' | 'sanity' | 'uam' | 'bugs' | 'blocked' | 'report' | 'stories' | 'data' | 'ai' | 'shell' | 'trash' | 'settings'>('tab', 'cases');
   // slide direction: the new tab enters from the side it sits on, relative to the previous tab
@@ -195,8 +196,8 @@ export default function App() {
     <div className="app">
       <header>
         <div>
-          <h1>Melon QA</h1>
-          <p className="sub">Test automation dashboard</p>
+          <h1>{project.name}</h1>
+          <p className="sub">{project.description || 'Test automation dashboard'}</p>
         </div>
         <div className="actions">
           {busy && <button className="btn danger" onClick={() => { if (confirm(`Stop run #${activeRunId}?\n\nThe tests that are still running or waiting will not finish.`)) api.cancel().then(refresh); }}>Stop run #{activeRunId}</button>}

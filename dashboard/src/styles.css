@@ -516,3 +516,44 @@ a.btn { text-decoration: none; display: inline-block; }
 .e2e-text { white-space: pre-wrap; font-size: 13px; }
 .e2e-run-pick { margin-left: 8px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: 12px; }
 .e2e-drawer { width: min(760px, 100%); }
+
+/* ---- Projects: side menu (ProjectShell.tsx) ---- */
+.melon-shell { display: flex; align-items: flex-start; min-height: 100vh; }
+.project-nav {
+  position: sticky; top: 0; height: 100vh; width: 232px; flex: none; display: flex; flex-direction: column; gap: 6px;
+  padding: 14px 10px; background: var(--surface); border-right: 1px solid var(--border); overflow-y: auto; overflow-x: hidden;
+  transition: width .18s ease;
+}
+.melon-shell.collapsed .project-nav { width: 60px; }
+.project-nav-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px 8px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+.melon-shell.collapsed .project-nav-head { justify-content: center; }
+.project-nav-title { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+.project-nav-toggle { flex: none; font-weight: 700; }
+.project-list { display: flex; flex-direction: column; gap: 2px; }
+.project-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border: 1px solid transparent; border-radius: 8px;
+  background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+.project-item:hover { background: var(--neutral-bg); }
+.project-item.on { background: var(--neutral-bg); border-color: var(--brand); }
+.project-item:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.melon-shell.collapsed .project-item { justify-content: center; padding: 7px 0; }
+.project-avatar {
+  flex: none; width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center;
+  background: var(--bg); border: 1px solid var(--border); color: var(--brand); font-size: 12px; font-weight: 700; letter-spacing: .02em;
+}
+.project-item.on .project-avatar { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.project-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.project-add { margin-top: 4px; color: var(--muted); }
+.project-add .project-avatar { border-style: dashed; color: var(--muted); }
+.project-form { display: flex; flex-direction: column; gap: 8px; padding: 10px 4px 4px; border-top: 1px solid var(--border); margin-top: 4px; }
+.project-form .field { display: flex; flex-direction: column; gap: 4px; }
+.project-form input { padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; width: 100%; }
+.project-form-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.project-form .small { font-size: 12px; }
+.project-form.first { max-width: 440px; border-top: none; padding: 0; margin-top: 18px; }
+.project-main { flex: 1; min-width: 0; }
+.project-loading { padding: 24px; }
+.project-welcome { max-width: 640px; margin: 12vh auto 0; padding: 0 24px; }
+.project-welcome h1 { margin: 0 0 6px; color: var(--brand); }
+@media (prefers-reduced-motion: reduce) { .project-nav { transition: none; } }

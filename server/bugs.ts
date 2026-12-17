@@ -1,6 +1,5 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { db, LATEST_RUN } from './db';
+import { db, LATEST_RUN, currentProject } from './db';
+import { projectEnv } from './projects';
 import { describeFailure, AI_PROMPT } from './failure-text';
 import { envValue } from './env';
 
@@ -31,37 +30,12 @@ export interface Bug {
   aiText: string;           // ready-to-paste prompt + facts for ChatGPT / Gemini
 }
 
-// Hand-written wording for bugs we have already analysed. Anything not listed here
-// is generated from the test case sheet + the failure message.
-const CURATED: Record<string, Partial<Bug>> = {
-  'TC-113': {
-    title: 'Unable to select and save multiple roles for a single user in User Management.',
-    description:
-      'According to functional requirements ("Admin can assign one or more roles per user"), administrators should be able to check and assign multiple roles to a user account. ' +
-      'However, selecting multiple role checkboxes (e.g., "User" and "First Level Approver") is either restricted or fails to persist upon saving, limiting users to a single active role.',
-    scenario: 'Verify multi-role assignment capability and data persistence for individual user accounts.',
-    testData: 'Admin account and a target user profile.',
-    steps: [
-      'Log into the system as an Admin.',
-      'Navigate to User Management (or Role Management).',
-      'Select a user to edit to open the role selection modal.',
-      'Attempt to check multiple role checkboxes (e.g., checking both User and First Level Approver).',
-      'Click Save.',
-    ],
-    expected: 'The system should allow checking multiple role boxes simultaneously and successfully save all selected roles to the user\'s profile.',
-    actual:
-      'The form does not allow checking multiple boxes (behaving like single-select radio buttons) or drops secondary selections upon saving, enforcing a limit of one assigned role per user.',
-  },
-};
+// Hand-written wording for bugs already analysed, by test case ID. Anything not listed here is generated from the
+// test case + the failure message. Empty in a new project: the IDs are per project.
+const CURATED: Record<string, Partial<Bug>> = {};
 
 function envLabel(): string {
-  let url = process.env.BASE_URL;
-  if (!url) {
-    try {
-      const m = fs.readFileSync(path.resolve(__dirname, '..', '.env'), 'utf8').match(/^BASE_URL=(.+)$/m);
-      url = m?.[1].trim();
-    } catch { /* no .env */ }
-  }
+  const url = projectEnv(currentProject(), 'BASE_URL'); // the app under test of this project (projects/<name>/.env)
   if (!url) return '[e.g., Local / Staging]';
   const kind = /-dev\b|\.dev\b|\bdev\b/i.test(url) ? 'Dev' : /staging|uat|qa/i.test(url) ? 'Staging' : /localhost/.test(url) ? 'Local' : 'Test';
   return `${kind} (${url})`;

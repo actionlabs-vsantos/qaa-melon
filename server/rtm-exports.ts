@@ -1,19 +1,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { db, DATA_DIR } from './db';
+import { db, dataDir, onOpen } from './db';
 
 // History of the RTM workbooks (Export results -> RTM): every downloaded file is kept as it was generated,
 // so an earlier RTM can be downloaded again exactly as it was sent, even after the results have moved on.
-db.exec(`
-CREATE TABLE IF NOT EXISTS rtm_exports (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, file_name TEXT NOT NULL, template_name TEXT NOT NULL DEFAULT '',
-  mapped INTEGER NOT NULL DEFAULT 0, cases INTEGER NOT NULL DEFAULT 0, levels TEXT NOT NULL DEFAULT '{}',
-  worded INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL
-);
-`);
+onOpen(() => {
+  db.exec(`
+  CREATE TABLE IF NOT EXISTS rtm_exports (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, file_name TEXT NOT NULL, template_name TEXT NOT NULL DEFAULT '',
+    mapped INTEGER NOT NULL DEFAULT 0, cases INTEGER NOT NULL DEFAULT 0, levels TEXT NOT NULL DEFAULT '{}',
+    worded INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL
+  );
+  `);
+});
 
-const DIR = path.join(DATA_DIR, 'rtm-exports');
-const fileOf = (id: number) => path.join(DIR, `${id}.xlsx`);
+const dir = () => path.join(dataDir(), 'rtm-exports');
+const fileOf = (id: number) => path.join(dir(), `${id}.xlsx`);
 type Row = Record<string, any>;
 
 export class RtmExportError extends Error {
@@ -24,7 +26,7 @@ export interface RtmExportInfo { templateName: string; mapped: number; cases: nu
 
 /** Keep a generated RTM. levels = requirement rows per Compliance Level (Met, Partially Met, Not Met, Not tested). */
 export function saveRtmExport(buffer: Buffer, fileName: string, info: RtmExportInfo) {
-  fs.mkdirSync(DIR, { recursive: true });
+  fs.mkdirSync(dir(), { recursive: true });
   const { lastInsertRowid } = db.prepare('INSERT INTO rtm_exports (file_name, template_name, mapped, cases, levels, worded, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
     .run(fileName, info.templateName, info.mapped, info.cases, JSON.stringify(info.levels), info.worded ? 1 : 0, new Date().toISOString());
   fs.writeFileSync(fileOf(Number(lastInsertRowid)), buffer);

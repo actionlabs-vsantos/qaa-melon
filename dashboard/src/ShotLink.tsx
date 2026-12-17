@@ -1,10 +1,11 @@
+import { withProject } from './project';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 /** A link that shows a failure screenshot in a modal on the dashboard instead of opening a new tab. */
 export default function ShotLink({ file, label = 'View failure screenshot' }: { file: string; label?: string }) {
   const [open, setOpen] = useState(false);
-  const src = `/artifacts/${file}`;
+  const src = withProject(`/artifacts/${file}`);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };

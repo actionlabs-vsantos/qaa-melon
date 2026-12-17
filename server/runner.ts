@@ -1,7 +1,8 @@
 import { spawn, ChildProcess } from 'node:child_process';
 import path from 'node:path';
 import fs from 'node:fs';
-import { db, DATA_DIR, NOT_TRASHED, Track } from './db';
+import { db, dataDir, currentProject, projectRoot, NOT_TRASHED, Track, onOpen } from './db';
+import { getProject, projectEnvAll } from './projects';
 import { automatedIds } from './automation';
 import { recordResult, backupDb } from './history';
 import { recordRegressionResult } from './regression';
@@ -11,19 +12,32 @@ import { automatedIds as uamAutomatedIds } from './uam';
 
 const ROOT = path.resolve(__dirname, '..');
 const PW_CLI = path.join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js');
-export const ARTIFACTS_DIR = path.join(DATA_DIR, 'artifacts');
+const REPORTER = path.join(ROOT, 'reporters', 'live-reporter.ts');
+/** The current project's run screenshots (served at /artifacts). */
+export const artifactsDir = () => path.join(dataDir(), 'artifacts');
 
 // child = null while the run waits before a sign-in rerun (the run still counts as active, so nothing else starts).
-let current: { runId: number; child: ChildProcess | null; cancelled: boolean; timer?: NodeJS.Timeout } | null = null;
-export const activeRunId = () => current?.runId ?? null;
+// One run at a time across all projects (one browser on this laptop); each project only sees its own run as active.
+let current: { project: string; runId: number; child: ChildProcess | null; cancelled: boolean; timer?: NodeJS.Timeout } | null = null;
+export const activeRunId = () => (current && current.project === currentProject() ? current.runId : null);
+/** The run in progress in any project (the AI Terminal's restart and auto-fix checks look at every project). */
+export const runningRun = () => (current ? { project: current.project, runId: current.runId } : null);
+const busy = () => {
+  if (!current) return;
+  if (current.project === currentProject()) throw new Error('A run is already in progress');
+  const other = (() => { try { return getProject(current!.project).name; } catch { return current!.project; } })();
+  throw new Error(`A run of project "${other}" is in progress. Runs take turns: start this one when it has finished.`);
+};
 
-// Failures caused by the PingOne sign-in, not by the case itself: worth a rerun after a pause.
+// Failures caused by signing in to the app (SSO pages such as PingOne included), not by the case itself: worth a rerun after a pause.
 const LOGIN_ERROR = /PingOne|sign(?:ed)?[ -]?in|input\[type="password"\]|input\[name="username"\]|session\.token|could not sign in/i;
 const loginRetries = new Map<number, number>(); // run id -> sign-in reruns done
 
 // Anything left "running" from a previous server process can never finish.
-db.prepare(`UPDATE runs SET status='error', error='Server restarted during run', finished_at=? WHERE status='running'`)
-  .run(new Date().toISOString());
+onOpen(() => {
+  db.prepare(`UPDATE runs SET status='error', error='Server restarted during run', finished_at=? WHERE status='running'`)
+    .run(new Date().toISOString());
+});
 
 /**
  * track 'regression' = a regression run, 'e2e' / 'sanity' = a scenario suite run (server/suite.ts), 'uam' = an Access tab run
@@ -31,7 +45,7 @@ db.prepare(`UPDATE runs SET status='error', error='Server restarted during run',
  * and results that never touch the SIT statuses.
  */
 export function startRun(ids: string[], scope: string, headed: boolean, track: Track = 'sit'): number {
-  if (current) throw new Error('A run is already in progress');
+  busy();
   if (!ids.length) throw new Error('No automated test cases selected');
   backupDb('pre-run');
 
@@ -54,7 +68,7 @@ export function startRun(ids: string[], scope: string, headed: boolean, track: T
  * time, results overwritten in place. The history counts one sighting per run, so nothing is counted twice.
  */
 export function rerunRun(runId: number): { count: number } {
-  if (current) throw new Error('A run is already in progress');
+  busy();
   const run = db.prepare('SELECT status, headed, track FROM runs WHERE id=?').get(runId) as { status: string; headed: number; track: Track } | undefined;
   if (!run) throw new Error('Run not found');
   if (run.status === 'running') throw new Error('This run is still in progress');
@@ -92,7 +106,7 @@ function scheduleLoginRetry(runId: number, ids: string[], headed: boolean) {
   const attempt = (loginRetries.get(runId) ?? 0) + 1;
   loginRetries.set(runId, attempt);
   db.prepare(`UPDATE runs SET log = log || ? WHERE id=?`).run(
-    `\n--- ${ids.length} case(s) failed on the PingOne sign-in. Waiting ${s.loginRetryWaitMin} min, then rerunning them (sign-in retry ${attempt} of ${s.loginRetryMax}) ---\n`, runId);
+    `\n--- ${ids.length} case(s) failed on the sign-in. Waiting ${s.loginRetryWaitMin} min, then rerunning them (sign-in retry ${attempt} of ${s.loginRetryMax}) ---\n`, runId);
   const timer = setTimeout(() => {
     if (current?.runId !== runId || current.cancelled) return;
     const q = ids.map(() => '?').join(',');
@@ -100,21 +114,22 @@ function scheduleLoginRetry(runId: number, ids: string[], headed: boolean) {
     db.prepare(`UPDATE runs SET log = log || ? WHERE id=?`).run(`\n--- Sign-in retry ${attempt}: rerunning ${ids.length} case(s) at ${new Date().toISOString()} ---\n`, runId);
     launch(runId, ids, headed);
   }, s.loginRetryWaitMin * 60_000);
-  current = { runId, child: null, cancelled: false, timer };
+  current = { project: currentProject(), runId, child: null, cancelled: false, timer };
 }
 
 function launch(runId: number, ids: string[], headed: boolean) {
   const track = (db.prepare('SELECT track FROM runs WHERE id=?').get(runId) as { track: Track } | undefined)?.track ?? 'sit';
   const suite = suiteFor(track);
   suite?.clearStages(runId, ids);
-  // The login setup test has to match the grep too, otherwise the auth dependency is filtered out.
-  const grep = `(${ids.map((i) => `${i}\\b`).join('|')}|authenticate via PingOne)`;
+  // A sign-in setup test (title starting with "authenticate") has to match the grep too, otherwise a dependency on it is filtered out.
+  const grep = `(${ids.map((i) => `${i}\\b`).join('|')}|authenticate)`;
   const child = spawn(
     process.execPath,
-    [PW_CLI, 'test', '--grep', grep, '--reporter=list,./reporters/live-reporter.ts'],
-    { cwd: ROOT, env: { ...process.env, HEADLESS: headed ? 'false' : 'true', FORCE_COLOR: '0', PW_OUTPUT_DIR: path.join('test-results', `run-${runId}`) } },
+    [PW_CLI, 'test', '--config', 'playwright.config.ts', '--grep', grep, `--reporter=list,${REPORTER}`],
+    // In the project's own folder, with its .env: its tests, its playwright.config.ts, its application under test.
+    { cwd: projectRoot(), env: { ...process.env, ...projectEnvAll(currentProject()), HEADLESS: headed ? 'false' : 'true', FORCE_COLOR: '0', PW_OUTPUT_DIR: path.join('test-results', `run-${runId}`) } },
   );
-  current = { runId, child, cancelled: false };
+  current = { project: currentProject(), runId, child, cancelled: false };
 
   const appendLog = db.prepare(`UPDATE runs SET log = log || ? WHERE id = ?`);
   const setResult = db.prepare(`UPDATE results SET status=?, duration_ms=?, error=?, screenshot=? WHERE run_id=? AND test_case_id=?`);
@@ -136,7 +151,7 @@ function launch(runId: number, ids: string[], headed: boolean) {
         // Playwright wipes test-results/ on every run, so keep our own copy of the screenshot.
         let shot: string | null = null;
         if (p.screenshot && fs.existsSync(p.screenshot)) {
-          const dir = path.join(ARTIFACTS_DIR, `run-${runId}`);
+          const dir = path.join(artifactsDir(), `run-${runId}`);
           fs.mkdirSync(dir, { recursive: true });
           fs.copyFileSync(p.screenshot, path.join(dir, `${p.id}.png`));
           shot = `run-${runId}/${p.id}.png`;
@@ -170,7 +185,7 @@ function launch(runId: number, ids: string[], headed: boolean) {
 }
 
 export function cancelRun() {
-  if (!current) return false;
+  if (!current || current.project !== currentProject()) return false;
   current.cancelled = true;
   if (current.child) { current.child.kill(); return true; }
   // Waiting for a sign-in rerun: nothing is running, so close the run here.

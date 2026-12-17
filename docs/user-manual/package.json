@@ -1,8 +1,0 @@
-{
-  "name": "sts-user-manual",
-  "private": true,
-  "description": "Builds docs/user-manual/STS_User_Manual.docx from the captured steps (node build-manual.cjs).",
-  "dependencies": {
-    "docx": "^9.16.2"
-  }
-}

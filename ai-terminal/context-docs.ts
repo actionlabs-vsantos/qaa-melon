@@ -2,18 +2,19 @@
  * Project knowledge: reference documents the user uploads (approved BRD, specs, screenshots...), like a Claude project's
  * knowledge. They are NOT loaded into every turn: the system prompt only lists them, and Claude opens one when the user asks
  * it to refer to it. Office files get a plain-text copy next to them, because Claude Code reads PDFs, images and text natively
- * but not .docx / .xlsx / .pptx. Everything lives in data/ai-terminal/context (git-ignored, never leaves the laptop).
+ * but not .docx / .xlsx / .pptx. Each project's live in projects/<slug>/data/ai-terminal/context (git-ignored, never leaves the laptop).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import JSZip from 'jszip';
 import * as XLSX from 'xlsx';
-import { AI_DIR, REPO_ROOT, newId, readJson, writeJson } from './config';
+import { REPO_ROOT, newId, projectAiDir, readJson, writeJson } from './config';
 
-export const CONTEXT_DIR = path.join(AI_DIR, 'context');
-const FILES_DIR = path.join(CONTEXT_DIR, 'files');
-const TEXT_DIR = path.join(CONTEXT_DIR, 'text');
-const INDEX_FILE = path.join(CONTEXT_DIR, 'index.json');
+// Every project has its own knowledge (projects/<slug>/data/ai-terminal/context); '' = the shared folder (no project).
+export const contextDir = (project: string) => path.join(projectAiDir(project), 'context');
+const filesDir = (project: string) => path.join(contextDir(project), 'files');
+const textDir = (project: string) => path.join(contextDir(project), 'text');
+const indexFile = (project: string) => path.join(contextDir(project), 'index.json');
 export const MAX_DOC_BYTES = 50 * 1024 * 1024;
 
 // The common document types. Claude reads the first group directly; the second gets an extracted text copy.
@@ -30,12 +31,12 @@ export interface ContextDoc {
 
 // Repo-relative when the data folder is inside the repository (normal use), absolute otherwise (AI_TERMINAL_DATA_DIR).
 const rel = (abs: string) => { const r = path.relative(REPO_ROOT, abs); return (r.startsWith('..') || path.isAbsolute(r) ? abs : r).split(path.sep).join('/'); };
-const load = () => readJson<ContextDoc[]>(INDEX_FILE, []);
-const save = (docs: ContextDoc[]) => { fs.mkdirSync(CONTEXT_DIR, { recursive: true }); writeJson(INDEX_FILE, docs); };
+const load = (project: string) => readJson<ContextDoc[]>(indexFile(project), []);
+const save = (project: string, docs: ContextDoc[]) => { fs.mkdirSync(contextDir(project), { recursive: true }); writeJson(indexFile(project), docs); };
 const fail = (status: number, message: string) => Object.assign(new Error(message), { status });
 
-export const listDocs = () => load();
-export const getDoc = (id: string) => load().find((d) => d.id === id) ?? (() => { throw fail(404, 'Document not found'); })();
+export const listDocs = (project: string) => load(project);
+export const getDoc = (project: string, id: string) => load(project).find((d) => d.id === id) ?? (() => { throw fail(404, 'Document not found'); })();
 export const absPath = (p: string) => path.resolve(REPO_ROOT, p);
 
 /** A safe file name (no folders, no reserved characters) that does not clash with an existing document. */
@@ -70,21 +71,21 @@ async function extractText(buf: Buffer, ext: string): Promise<string> {
   return parts.join('\n\n');
 }
 
-export async function addDoc(rawName: string, buf: Buffer, description = ''): Promise<ContextDoc> {
+export async function addDoc(project: string, rawName: string, buf: Buffer, description = ''): Promise<ContextDoc> {
   const ext = path.extname(rawName).slice(1).toLowerCase();
   if (!ALLOWED_EXT.includes(ext)) throw fail(415, `".${ext || '?'}" files are not supported. Use one of: ${ALLOWED_EXT.join(', ')}`);
   if (!buf.length) throw fail(400, 'The file is empty');
   if (buf.length > MAX_DOC_BYTES) throw fail(413, `The file is larger than ${MAX_DOC_BYTES / 1024 / 1024} MB`);
-  const docs = load();
+  const docs = load(project);
   const name = uniqueName(rawName, new Set(docs.map((d) => d.name.toLowerCase())));
-  fs.mkdirSync(FILES_DIR, { recursive: true });
-  const file = path.join(FILES_DIR, name);
+  fs.mkdirSync(filesDir(project), { recursive: true });
+  const file = path.join(filesDir(project), name);
   fs.writeFileSync(file, buf);
   const doc: ContextDoc = { id: newId(), name, ext, size: buf.length, description: String(description).slice(0, 500), uploadedAt: new Date().toISOString(), file: rel(file), text: null };
   if (EXTRACT.includes(ext)) {
     try {
-      fs.mkdirSync(TEXT_DIR, { recursive: true });
-      const out = path.join(TEXT_DIR, `${name}.md`);
+      fs.mkdirSync(textDir(project), { recursive: true });
+      const out = path.join(textDir(project), `${name}.md`);
       fs.writeFileSync(out, `# ${name} (text extracted from the original)\n\n${await extractText(buf, ext)}\n`);
       doc.text = rel(out);
     } catch (e) {
@@ -92,25 +93,25 @@ export async function addDoc(rawName: string, buf: Buffer, description = ''): Pr
     }
   }
   docs.push(doc);
-  save(docs);
+  save(project, docs);
   return doc;
 }
 
-export function updateDoc(id: string, patch: { description?: string }) {
-  const docs = load();
+export function updateDoc(project: string, id: string, patch: { description?: string }) {
+  const docs = load(project);
   const doc = docs.find((d) => d.id === id);
   if (!doc) throw fail(404, 'Document not found');
   if (typeof patch.description === 'string') doc.description = patch.description.trim().slice(0, 500);
-  save(docs);
+  save(project, docs);
   return doc;
 }
 
-export function removeDoc(id: string) {
-  const docs = load();
+export function removeDoc(project: string, id: string) {
+  const docs = load(project);
   const doc = docs.find((d) => d.id === id);
   if (!doc) throw fail(404, 'Document not found');
   for (const f of [doc.file, doc.text]) if (f) try { fs.unlinkSync(absPath(f)); } catch { /* already gone */ }
-  save(docs.filter((d) => d.id !== id));
+  save(project, docs.filter((d) => d.id !== id));
   return { ok: true };
 }
 
@@ -123,8 +124,8 @@ const MIME: Record<string, string> = {
 export const mimeOf = (ext: string) => MIME[ext] ?? 'application/octet-stream';
 
 /** The part of the system prompt about project knowledge: what exists and when (not) to open it. */
-export function contextPrompt() {
-  const docs = load();
+export function contextPrompt(project: string) {
+  const docs = load(project);
   const list = docs.length
     ? docs.map((d) => `- ${d.name}${d.description ? ` — ${d.description}` : ''}\n    file: ${d.file}${d.text ? `\n    text copy (read this one): ${d.text}` : ''}`).join('\n')
     : '- (none uploaded yet)';
@@ -134,6 +135,6 @@ Project knowledge (reference documents the user uploaded in the AI Terminal's Pr
 - Read only the part you need: use the Read tool (PDFs with the pages parameter, images directly); for Word / Excel / PowerPoint files read the "text copy". Search a large text copy with Grep first.
 - When you use a document, say which one (and the page / section) your answer is based on. If the documents and the app or test case disagree, point it out instead of silently picking one.
 - They are read-only reference material: never edit, move or delete them, and never send their content outside this laptop.
-- The list below is from when this session started; ${rel(INDEX_FILE)} is the current list if the user mentions a document that is not here.
+- The list below is from when this session started; ${rel(indexFile(project))} is the current list if the user mentions a document that is not here.
 ${list}`.trim();
 }

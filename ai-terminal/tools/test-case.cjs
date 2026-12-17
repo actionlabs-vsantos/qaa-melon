@@ -13,11 +13,13 @@
  */
 const fs = require('node:fs');
 
-const BASE = `http://127.0.0.1:${process.env.DASHBOARD_PORT || 3001}/api`;
+const BASE = `http://127.0.0.1:${process.env.DASHBOARD_PORT || 3001}/api`;
+// The Melon QA project to work on: set by the AI Terminal for each chat (or MELON_PROJECT=<slug> by hand).
+const PROJECT = process.env.MELON_PROJECT || '';
 const [cmd, a, b] = process.argv.slice(2);
 
 async function call(method, url, body) {
-  const res = await fetch(BASE + url, { method, headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
+  const res = await fetch(BASE + url, { method, headers: { 'content-type': 'application/json', 'x-melon-project': PROJECT }, body: body && JSON.stringify(body) });
   const json = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(json.error || `${res.status} ${res.statusText}`);
   return json;

@@ -4,9 +4,6 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "playwright test",
-    "test:headed": "playwright test --headed",
-    "report": "playwright show-report",
     "server": "tsx server/index.ts",
     "dashboard": "concurrently -n api,ui -c blue,green \"npm:server\" \"npm --prefix dashboard run dev\"",
     "dashboard:build": "npm --prefix dashboard run build",

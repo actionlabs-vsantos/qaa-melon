@@ -95,7 +95,7 @@ function DocDrawer({ doc, onClose, onRemove, onSaved, onAsk }: { doc: ContextDoc
         <div className="panel-head"><h3>{doc.name}</h3><button className="icon" onClick={onClose}>✕</button></div>
         <p className="muted small">{size(doc.size)} · uploaded {new Date(doc.uploadedAt).toLocaleString()} · <span className="mono">{doc.text ?? doc.file}</span></p>
         <label className="small"><b>What is this document?</b> <span className="muted">(Claude sees this line, so it knows when the document is relevant)</span></label>
-        <textarea rows={2} value={desc} maxLength={500} placeholder="e.g. Approved BRD v2.1, signed 2026-09-30 — business rules for stockholders and certificates" onChange={(e) => setDesc(e.target.value)} />
+        <textarea rows={2} value={desc} maxLength={500} placeholder="e.g. Approved BRD v2.1, signed 2026-09-30 — business rules for orders and payments" onChange={(e) => setDesc(e.target.value)} />
         <div className="kn-actions">
           <button className="btn primary" disabled={desc.trim() === doc.description} onClick={save}>Save description</button>
           <button className="btn" onClick={onAsk}>Ask Claude about it</button>

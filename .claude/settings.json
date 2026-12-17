@@ -20,7 +20,11 @@
       "Edit(./data/dashboard.db*)",
       "Write(./data/dashboard.db*)",
       "Edit(./data/backups/**)",
-      "Write(./data/backups/**)"
+      "Write(./data/backups/**)",
+      "Edit(./projects/*/data/dashboard.db*)",
+      "Write(./projects/*/data/dashboard.db*)",
+      "Edit(./projects/*/data/backups/**)",
+      "Write(./projects/*/data/backups/**)"
     ]
   }
 }

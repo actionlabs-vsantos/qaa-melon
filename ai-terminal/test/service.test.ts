@@ -366,7 +366,7 @@ test('project knowledge: upload, text copy for office files, listed (not loaded)
   const c = await newConv();
   await api(t, 'POST', `/conversations/${c.id}/messages`, { text: 'hi' });
   await turnDone(c.id);
-  const prompt = fs.readFileSync(path.join(t.dir, 'runtime', 'prompt.md'), 'utf8');
+  const prompt = fs.readFileSync(path.join(t.dir, 'runtime', `prompt-${c.id}.md`), 'utf8');
   assert.match(prompt, /Do NOT read these documents by default/);
   assert.match(prompt, /BRD notes\.md — Approved BRD v2/);
   assert.match(prompt, /text copy \(read this one\): .*spec\.docx\.md/);

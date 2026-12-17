@@ -1,10 +1,11 @@
 import * as XLSX from 'xlsx';
 import path from 'node:path';
 import fs from 'node:fs';
-import { db } from './db';
+import { db, projectRoot } from './db';
 import { backupDb, recordCaseChange } from './history';
 
-const DIR = path.resolve(__dirname, '..', 'test-cases');
+// Workbooks in projects/<slug>/test-cases/ seed that project's empty database once.
+const dirOf = () => path.join(projectRoot(), 'test-cases');
 const SHEET = 'Test Case';
 
 /** Workbook column header -> test_cases column. Actual Result, Status, Executed By and Execution Date are results, not imported. */
@@ -31,10 +32,10 @@ type Sheet = Record<string, unknown>[];
 type Case = Record<string, string>;
 
 function workbookRows(): Sheet {
-  if (!fs.existsSync(DIR)) return [];
-  const files = fs.readdirSync(DIR).filter((f) => f.endsWith('.xlsx') && !f.startsWith('~$'));
+  if (!fs.existsSync(dirOf())) return [];
+  const files = fs.readdirSync(dirOf()).filter((f) => f.endsWith('.xlsx') && !f.startsWith('~$'));
   return files.flatMap((file) => {
-    const wb = XLSX.readFile(path.join(DIR, file));
+    const wb = XLSX.readFile(path.join(dirOf(), file));
     const sheet = wb.Sheets[SHEET] ?? wb.Sheets[wb.SheetNames[1]];
     return XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '' })
       .filter((r) => /^TC-\d+$/.test(String(r['Test Case ID']).trim()));

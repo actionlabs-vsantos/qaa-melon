@@ -1,3 +1,4 @@
+import { projectKey } from '../project';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ai, AiConfig, ConnState, Engine, EventStream, ImageRef, Item, PermissionMode, ServiceEvent, SessionInfo } from './client';
 import { BackgroundTasks } from './BackgroundTasks';
@@ -12,9 +13,10 @@ import './terminal.css';
 // Floating shortcut to the AI Terminal on every other tab: the same conversation (shared active chat and draft), in a
 // mini panel. Collapsed by default; when the user opens the AI Terminal tab it flies into the full chat and goes away.
 
-const KEY = 'sts-dashboard:';
-const read = <T,>(k: string, d: T): T => { try { const r = localStorage.getItem(KEY + k); return r === null ? d : JSON.parse(r); } catch { return d; } };
-const write = (k: string, v: unknown) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch { /* storage unavailable */ } };
+// Per project: each project remembers its own open chat and widget state.
+// Looked up on every read and write: the key follows the project in the side menu.
+const read = <T,>(k: string, d: T): T => { try { const r = localStorage.getItem(projectKey(k)); return r === null ? d : JSON.parse(r); } catch { return d; } };
+const write = (k: string, v: unknown) => { try { localStorage.setItem(projectKey(k), JSON.stringify(v)); } catch { /* storage unavailable */ } };
 const ABSORB_MS = 480;
 const GENIE_MS = 560, SIDE_PTS = 16;
 // The icon falls asleep (public/sleeping-melon.gif) when the AI has not been used for this long: no chat open, nothing

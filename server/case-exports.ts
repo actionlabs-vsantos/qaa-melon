@@ -1,18 +1,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { db, DATA_DIR } from './db';
+import { db, dataDir, onOpen } from './db';
 
 // History of the Test Case workbooks (Export results -> Test Case): every downloaded file is kept as it was generated,
 // so an earlier export can be downloaded again exactly as it was sent, even after the results have moved on.
-db.exec(`
-CREATE TABLE IF NOT EXISTS case_exports (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, file_name TEXT NOT NULL, group_names TEXT NOT NULL DEFAULT '',
-  cases INTEGER NOT NULL DEFAULT 0, counts TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL
-);
-`);
+onOpen(() => {
+  db.exec(`
+  CREATE TABLE IF NOT EXISTS case_exports (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, file_name TEXT NOT NULL, group_names TEXT NOT NULL DEFAULT '',
+    cases INTEGER NOT NULL DEFAULT 0, counts TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL
+  );
+  `);
+});
 
-const DIR = path.join(DATA_DIR, 'case-exports');
-const fileOf = (id: number) => path.join(DIR, `${id}.xlsx`);
+const dir = () => path.join(dataDir(), 'case-exports');
+const fileOf = (id: number) => path.join(dir(), `${id}.xlsx`);
 type Row = Record<string, any>;
 
 export class CaseExportError extends Error {
@@ -21,7 +23,7 @@ export class CaseExportError extends Error {
 
 /** Keep a generated workbook. counts = cases per Status column value (Passed, Failed, Blocked, Not Started). */
 export function saveCaseExport(buffer: Buffer, fileName: string, groupNames: string, cases: number, counts: Record<string, number>) {
-  fs.mkdirSync(DIR, { recursive: true });
+  fs.mkdirSync(dir(), { recursive: true });
   const { lastInsertRowid } = db.prepare('INSERT INTO case_exports (file_name, group_names, cases, counts, created_at) VALUES (?, ?, ?, ?, ?)')
     .run(fileName, groupNames, cases, JSON.stringify(counts), new Date().toISOString());
   fs.writeFileSync(fileOf(Number(lastInsertRowid)), buffer);

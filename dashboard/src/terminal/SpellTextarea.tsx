@@ -22,7 +22,7 @@ function loadEngine(): Promise<Speller> {
 }
 
 // Words of this project that a general English dictionary does not know.
-const PROJECT_WORDS = ['STS', 'PingOne', 'Playwright', 'Flutter', 'stockholder', 'stockholders', 'Stockholder', 'Stockholders', 'dashboard', 'sqlite', 'regex', 'localhost', 'backend', 'frontend', 'config', 'repo', 'UI', 'API', 'QA', 'BRD', 'RTM', 'spec', 'specs', 'tsx', 'Vite', 'Jira', 'xlsx', 'PDF'];
+const PROJECT_WORDS = ['Melon', 'Playwright', 'SSO', 'dashboard', 'sqlite', 'regex', 'localhost', 'backend', 'frontend', 'config', 'repo', 'UI', 'API', 'QA', 'BRD', 'RTM', 'spec', 'specs', 'tsx', 'Vite', 'Jira', 'xlsx', 'PDF'];
 const CUSTOM_KEY = 'ai-spell-custom-words';
 const readCustom = (): string[] => { try { return JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]'); } catch { return []; } };
 

@@ -4,7 +4,7 @@ import { db, LATEST_RUN } from './db';
 import { envValue, readEnvFile, setEnv, writeEnvFile } from './env';
 import { describeFailure } from './failure-text';
 import { timeline } from './history';
-import { ARTIFACTS_DIR } from './runner';
+import { artifactsDir } from './runner';
 import * as project from './project';
 
 type Row = Record<string, any>;
@@ -85,7 +85,7 @@ export async function testAiConnection() {
 
 // ---- bug / blocked reasoning ----
 
-const SYSTEM = `You are a senior QA analyst helping a tester triage automated Playwright results for ${project.appLabel()}.
+const SYSTEM = () => `You are a senior QA analyst helping a tester triage automated Playwright results for ${project.appLabel()}.
 Decide whether a failing / blocked test case is a REAL PRODUCT BUG or BLOCKED (the test could not validly run or conclude).
 
 Guidance:
@@ -111,7 +111,7 @@ export const clip = (s: unknown, n = 1500) => String(s ?? '').replace(/\u001b\[[
 function screenshotDataUrl(rel: string | null): string | null {
   if (!rel) return null;
   try {
-    const root = path.resolve(ARTIFACTS_DIR);
+    const root = path.resolve(artifactsDir());
     const file = path.resolve(root, rel);
     if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) return null;
     const buf = fs.readFileSync(file);
@@ -157,7 +157,7 @@ export async function analyseCase(caseId: string) {
 
   const image = screenshotDataUrl(last.screenshot);
   const ask = (withImage: boolean) => chat([
-    { role: 'system', content: SYSTEM },
+    { role: 'system', content: SYSTEM() },
     { role: 'user', content: withImage && image ? [{ type: 'text', text: facts }, { type: 'image_url', image_url: { url: image } }] : facts },
   ], { json: true, maxTokens: 2500 });
 

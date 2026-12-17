@@ -152,7 +152,7 @@ export class CodexSession {
       const p = codexPolicy(c.permissionMode);
       const plan = c.permissionMode === 'plan' ? '\n\nPLAN-ONLY MODE: read and plan, but do not change any file or run anything that changes state. End with the plan and wait for the user to approve it.' : '';
       o.push(
-        ['developer_instructions', systemPrompt(c.mode, 'codex') + plan],
+        ['developer_instructions', systemPrompt(c.mode, 'codex', c.project) + plan],
         ['approval_policy', p.approval], ['sandbox_mode', p.sandbox],
         // The QA API and the AI Terminal are on localhost; the project's helpers need to reach them. Temp holds scratch files.
         ['sandbox_workspace_write.network_access', true], ['sandbox_workspace_write.writable_roots', [TEMP_DIR]],
@@ -160,7 +160,7 @@ export class CodexSession {
         // rights and adds no system accounts or firewall rules (unlike "elevated").
         ...(process.platform === 'win32' ? [['windows.sandbox', 'unelevated'] as [string, unknown]] : []),
         ['mcp_servers.platform.command', process.execPath], ['mcp_servers.platform.args', [TSX_CLI, MCP_SCRIPT]],
-        ['mcp_servers.platform.env', { AI_TERMINAL_URL: this.service.url, AI_TERMINAL_TOKEN: this.service.token, AI_CONVERSATION_ID: c.id }],
+        ['mcp_servers.platform.env', { AI_TERMINAL_URL: this.service.url, AI_TERMINAL_TOKEN: this.service.token, AI_CONVERSATION_ID: c.id, MELON_PROJECT: c.project ?? '' }],
       );
     }
     return ['app-server', ...o.flatMap(([k, v]) => ['-c', `${k}=${toml(v)}`])];
@@ -170,7 +170,7 @@ export class CodexSession {
     if (this.proc) return;
     this.stderrTail = ''; this.buf = ''; this.stopRequested = false; this.turnId = null;
     this.setStatus('starting');
-    const proc = spawnCodex(this.spawnArgs(), { cwd: workingDir(), stdio: ['pipe', 'pipe', 'pipe'], env: { TEMP: TEMP_DIR, TMP: TEMP_DIR } });
+    const proc = spawnCodex(this.spawnArgs(), { cwd: workingDir(), stdio: ['pipe', 'pipe', 'pipe'], env: { TEMP: TEMP_DIR, TMP: TEMP_DIR, MELON_PROJECT: this.conv.project ?? '' } });
     this.proc = proc;
     this.pid = proc.pid ?? null;
     this.raw('!', `spawned codex app-server pid ${proc.pid}${this.conv.sessionId ? ` (thread ${this.conv.sessionId})` : ''}`);

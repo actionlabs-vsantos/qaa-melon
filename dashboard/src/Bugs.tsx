@@ -1,3 +1,4 @@
+import { withProject } from './project';
 import { usePersisted } from './usePersisted';
 import { useEffect, useState } from 'react';
 import { api, Bug, JiraIssue } from './api';
@@ -147,7 +148,7 @@ function JiraLink({ bug, onChange }: { bug: Bug; onChange: () => void | Promise<
 }
 
 function BugCard({ bug, open, onToggle, onChange }: { bug: Bug; open: boolean; onToggle: () => void; onChange: () => void | Promise<void> }) {
-  const shot = bug.screenshot ? `/artifacts/${bug.screenshot}` : null;
+  const shot = bug.screenshot ? withProject(`/artifacts/${bug.screenshot}`) : null;
   return (
     <article className="bug">
       <label className="filed-check" title="Tick when you have already created this bug ticket">

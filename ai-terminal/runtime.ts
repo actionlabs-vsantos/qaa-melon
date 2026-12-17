@@ -76,7 +76,7 @@ export async function qaHealth(): Promise<{ up: boolean; activeRunId: number | n
     const r = await fetch(`http://127.0.0.1:${QA_PORT}/api/status`, { signal: AbortSignal.timeout(2500) });
     if (!r.ok) return { up: false, activeRunId: null };
     const j: any = await r.json();
-    return { up: true, activeRunId: j.activeRunId ?? null };
+    return { up: true, activeRunId: j.running?.runId ?? j.activeRunId ?? null }; // a run of any project
   } catch { return { up: false, activeRunId: null }; }
 }
 

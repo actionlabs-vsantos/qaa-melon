@@ -58,7 +58,7 @@ export function updateCase(id: string, fields: unknown, reason: unknown) {
 /** Next free ID: one above the highest ever used (trashed cases keep their ID). */
 export const nextCaseId = () => {
   const r = db.prepare(`SELECT MAX(CAST(SUBSTR(id, 4) AS INTEGER)) AS n FROM test_cases WHERE id GLOB 'TC-[0-9]*'`).get() as Row;
-  return `TC-${(r.n ?? 100) + 1}`;
+  return `TC-${String((r.n ?? 0) + 1).padStart(3, '0')}`; // a new project starts at TC-001
 };
 
 /** Add a test case written in the dashboard (or by the AI Terminal). */

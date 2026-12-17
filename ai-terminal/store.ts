@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { CONV_DIR, Engine, PermissionMode, WorkMode, newId, readJson, writeJson } from './config';
+import { CONV_DIR, Engine, PermissionMode, WorkMode, newId, projectAiDir, projectSlugs, readJson, writeJson } from './config';
 
 export type NoticeLevel = 'info' | 'success' | 'warning' | 'approval' | 'error' | 'manual';
 export interface NoticeAction { label: string; action: string; args?: Record<string, unknown>; kind?: 'primary' | 'danger' }
@@ -22,6 +22,7 @@ export interface AutoRun { kind: string; label: string; system: string; tools?: 
 
 export interface Conversation {
   id: string; title: string; createdAt: string; updatedAt: string;
+  project?: string;                // the Melon QA project the chat belongs to ('' / missing = none)
   engine: Engine;                  // which CLI runs this chat (older conversations: claude)
   model: string; mode: WorkMode; permissionMode: PermissionMode;
   sessionId: string | null;        // Claude Code session id (--resume) or Codex thread id (thread/resume)
@@ -68,15 +69,18 @@ export const clipText = (s: string, n = 20000) => (s.length > n ? s.slice(0, n) 
 
 // ---- conversations: one JSON file each, cached in memory, written shortly after each change ----
 
-const file = (id: string) => path.join(CONV_DIR, `${id.replace(/[^a-zA-Z0-9-]/g, '')}.json`);
+// A project's chats are kept in its own folder; a chat without a project in CONV_DIR.
+const convDir = (project?: string) => (project ? path.join(projectAiDir(project), 'conversations') : CONV_DIR);
+const file = (c: Pick<Conversation, 'id' | 'project'>) => path.join(convDir(c.project), `${c.id.replace(/[^a-zA-Z0-9-]/g, '')}.json`);
 const cache = new Map<string, Conversation>();
 const dirty = new Map<string, NodeJS.Timeout>();
 
 export function loadAll() {
   cache.clear();
-  for (const f of fs.readdirSync(CONV_DIR)) {
+  const dirs = [CONV_DIR, ...projectSlugs().map((p) => convDir(p))];
+  for (const f of dirs.flatMap((d) => { try { return fs.readdirSync(d).map((n) => path.join(d, n)); } catch { return []; } })) {
     if (!f.endsWith('.json')) continue;
-    const c = readJson<Conversation | null>(path.join(CONV_DIR, f), null);
+    const c = readJson<Conversation | null>(f, null);
     if (c?.id) cache.set(c.id, { ...c, engine: c.engine ?? 'claude', changedFiles: c.changedFiles ?? [], costUsd: c.costUsd ?? 0, resolvedModel: c.resolvedModel ?? null });
   }
 }
@@ -87,12 +91,13 @@ export function meta(c: Conversation): ConversationMeta {
   return { ...rest, preview: (firstUser?.text ?? '').slice(0, 120), itemCount: items.length, auto: auto ? { kind: auto.kind, label: auto.label } : null };
 }
 
-export const list = () => [...cache.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(meta);
+/** The chats of one project ('' = those without a project); no argument = all of them. */
+export const list = (project?: string) => [...cache.values()].filter((c) => project === undefined || (c.project ?? '') === project).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(meta);
 export const get = (id: string) => cache.get(id);
 
-export function create(init: Pick<Conversation, 'model' | 'mode' | 'permissionMode'> & { engine?: Engine; title?: string; auto?: AutoRun }): Conversation {
+export function create(init: Pick<Conversation, 'model' | 'mode' | 'permissionMode'> & { engine?: Engine; title?: string; auto?: AutoRun; project?: string }): Conversation {
   const now = new Date().toISOString();
-  const c: Conversation = { id: newId(), title: init.title || 'New chat', createdAt: now, updatedAt: now, engine: init.engine ?? 'claude', model: init.model, mode: init.mode, permissionMode: init.permissionMode, sessionId: null, resolvedModel: null, items: [], changedFiles: [], costUsd: 0, auto: init.auto ?? null };
+  const c: Conversation = { id: newId(), title: init.title || 'New chat', createdAt: now, updatedAt: now, ...(init.project ? { project: init.project } : {}), engine: init.engine ?? 'claude', model: init.model, mode: init.mode, permissionMode: init.permissionMode, sessionId: null, resolvedModel: null, items: [], changedFiles: [], costUsd: 0, auto: init.auto ?? null };
   cache.set(c.id, c);
   save(c, true);
   return c;
@@ -102,12 +107,12 @@ export function save(c: Conversation, now = false) {
   c.updatedAt = new Date().toISOString();
   const pending = dirty.get(c.id);
   if (pending) clearTimeout(pending);
-  const write = () => { dirty.delete(c.id); if (cache.has(c.id)) writeJson(file(c.id), c); };
+  const write = () => { dirty.delete(c.id); if (cache.has(c.id)) { fs.mkdirSync(convDir(c.project), { recursive: true }); writeJson(file(c), c); } };
   if (now) write(); else dirty.set(c.id, setTimeout(write, 400));
 }
 
 export function flushAll() {
-  for (const [id, t] of dirty) { clearTimeout(t); const c = cache.get(id); if (c) writeJson(file(id), c); }
+  for (const [id, t] of dirty) { clearTimeout(t); const c = cache.get(id); if (c) writeJson(file(c), c); }
   dirty.clear();
 }
 
@@ -115,8 +120,9 @@ export function remove(id: string) {
   const t = dirty.get(id);
   if (t) clearTimeout(t);
   dirty.delete(id);
+  const c = cache.get(id);
   cache.delete(id);
-  try { fs.unlinkSync(file(id)); } catch { /* already gone */ }
+  try { fs.unlinkSync(file(c ?? { id })); } catch { /* already gone */ }
 }
 
 export function addItem<T extends Item>(c: Conversation, item: Omit<T, 'id' | 'at'> & Partial<Pick<T, 'id' | 'at'>>): T {

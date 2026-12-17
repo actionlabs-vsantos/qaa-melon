@@ -8,11 +8,13 @@
  *
  * Secrets (passwords) are only shown as "(hidden, saved)". Never print them: the automation signs in with .env.
  */
-const BASE = `http://127.0.0.1:${process.env.DASHBOARD_PORT || 3001}/api`;
+const BASE = `http://127.0.0.1:${process.env.DASHBOARD_PORT || 3001}/api`;
+// The Melon QA project to work on: set by the AI Terminal for each chat (or MELON_PROJECT=<slug> by hand).
+const PROJECT = process.env.MELON_PROJECT || '';
 const want = process.argv[2]?.toLowerCase();
 
 (async () => {
-  const res = await fetch(`${BASE}/test-data`);
+  const res = await fetch(`${BASE}/test-data`, { headers: { 'x-melon-project': PROJECT } });
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
   const { items } = await res.json();
   const list = items.filter((d) => !want || d.category.toLowerCase() === want);

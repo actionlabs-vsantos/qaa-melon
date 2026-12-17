@@ -9,8 +9,7 @@ import path from 'node:path';
 import { spawn, ChildProcess } from 'node:child_process';
 import {
   SERVICE_PORT, SERVICE_FILE, RUNTIME_DIR, PERMISSION_MODES, PermissionMode, WorkMode, ENGINES, Engine, allowedOrigins, hostAllowed, getConfig, saveConfig,
-  newId, newToken, readJson, writeJson, workingDir,
-} from './config';
+  newId, newToken, readJson, writeJson, workingDir, isProject } from './config';
 import { cliStatus, invalidateStatus, discoverModels, installPlan, updatePlan, loginPlan, logoutPlan, latestVersion, compareVersions, spawnCli } from './cli';
 import {
   codexStatus, invalidateCodexStatus, discoverCodexModels, codexInstallPlan, codexUpdatePlan, codexLoginPlan, latestCodexVersion, spawnCodex, spawnNpm,
@@ -237,10 +236,16 @@ const route = (method: string, pattern: string, fn: Handler, internal = false) =
 
 const fail = (status: number, message: string) => Object.assign(new Error(message), { status });
 const conversation = (id: string) => store.get(id) ?? (() => { throw fail(404, 'Conversation not found'); })();
+// The Melon QA project a request is about: header x-melon-project, or ?project= (uploads, raw files). '' = none.
+const projectOf = (req: http.IncomingMessage, url: URL): string => {
+  const slug = String(req.headers['x-melon-project'] ?? url.searchParams.get('project') ?? '');
+  if (slug && !isProject(slug)) throw fail(404, `Project "${slug}" not found`);
+  return slug;
+};
 
-route('GET', '/state', () => ({
+route('GET', '/state', (r, u) => ({
   bootId: BOOT_ID, seq, pid: process.pid, supervised: process.env.AI_SUPERVISED === '1',
-  conversations: store.list(),
+  conversations: store.list(projectOf(r, u)),
   sessions: Object.fromEntries([...sessions.sessions.values()].map((s) => [s.conv.id, { status: s.status, pid: s.pid, rateLimit: s.rateLimit, tasks: s.tasks }])),
   ops: [...ops.values()].map(opView).slice(-10),
   notifications: notifications.filter((n) => !n.resolved),
@@ -330,11 +335,11 @@ route('GET', '/models', async (_r, url) => ({ models: url.searchParams.get('engi
 const engineOf = (v: unknown): Engine => ((ENGINES as readonly string[]).includes(v as string) ? (v as Engine) : getConfig().defaultEngine);
 const defaultModelOf = (engine: Engine) => (engine === 'codex' ? getConfig().codexDefaultModel : getConfig().defaultModel);
 
-route('GET', '/conversations', () => store.list());
-route('POST', '/conversations', (_r, _u, b) => {
+route('GET', '/conversations', (r, u) => store.list(projectOf(r, u)));
+route('POST', '/conversations', (r, u, b) => {
   const cfg = getConfig();
   const engine = engineOf(b?.engine);
-  const c = store.create({ engine, model: String(b?.model ?? defaultModelOf(engine)), mode: b?.mode === 'qa' ? 'qa' : b?.mode === 'dev' ? 'dev' : cfg.defaultMode, permissionMode: ((PERMISSION_MODES as readonly string[]).includes(b?.permissionMode) ? b.permissionMode : cfg.defaultPermissionMode) as PermissionMode });
+  const c = store.create({ engine, model: String(b?.model ?? defaultModelOf(engine)), mode: b?.mode === 'qa' ? 'qa' : b?.mode === 'dev' ? 'dev' : cfg.defaultMode, permissionMode: ((PERMISSION_MODES as readonly string[]).includes(b?.permissionMode) ? b.permissionMode : cfg.defaultPermissionMode) as PermissionMode, project: projectOf(r, u) });
   emit('conv.updated', { conv: store.meta(c) });
   return { ...c, session: { status: 'idle', pid: null, rateLimit: null, tasks: [] } };
 });
@@ -404,7 +409,7 @@ const autoConversation = (id: string) => {
   if (!c.auto) throw fail(400, 'Not an automatic run');
   return c;
 };
-route('POST', '/auto-runs', (_r, _u, b) => {
+route('POST', '/auto-runs', (r, u, b) => {
   const str = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max);
   const prompt = str(b?.prompt, 400_000), system = str(b?.system, 20_000);
   if (!prompt || !system) throw fail(400, 'prompt and system are required');
@@ -412,7 +417,7 @@ route('POST', '/auto-runs', (_r, _u, b) => {
   const engine: Engine = b?.engine === 'codex' ? 'codex' : 'claude';
   const c = store.create({
     engine, model: str(b?.model, 100) || defaultModelOf(engine), mode: cfg.defaultMode, permissionMode: 'plan', title: str(b?.title, 120) || 'Automatic run',
-    auto: { kind: str(b?.kind, 40) || 'auto', label: str(b?.label, 60) || 'Auto', system },
+    auto: { kind: str(b?.kind, 40) || 'auto', label: str(b?.label, 60) || 'Auto', system }, project: projectOf(r, u),
   });
   emit('conv.updated', { conv: store.meta(c) });
   sessions.get(c).send(prompt);
@@ -455,11 +460,11 @@ route('GET', '/file', (_r, url) => {
   const isSecretFile = /(^|[\\/])\.env(\.|$)|credentials|\.pem$|\.key$/i.test(abs);
   return { path: url.searchParams.get('path'), size: st.size, content: isSecretFile ? redact(buf.toString('utf8')) : buf.toString('utf8'), mtime: st.mtime.toISOString() };
 });
-route('GET', '/context/docs', () => ({ docs: context.listDocs(), allowed: context.ALLOWED_EXT, maxBytes: context.MAX_DOC_BYTES }));
-route('PATCH', '/context/docs/:id', (_r, _u, b, [id]) => context.updateDoc(id, { description: b?.description }));
-route('DELETE', '/context/docs/:id', (_r, _u, _b, [id]) => context.removeDoc(id));
-route('GET', '/context/docs/:id/text', (_r, _u, _b, [id]) => {
-  const d = context.getDoc(id);
+route('GET', '/context/docs', (r, u) => ({ docs: context.listDocs(projectOf(r, u)), allowed: context.ALLOWED_EXT, maxBytes: context.MAX_DOC_BYTES }));
+route('PATCH', '/context/docs/:id', (r, u, b, [id]) => context.updateDoc(projectOf(r, u), id, { description: b?.description }));
+route('DELETE', '/context/docs/:id', (r, u, _b, [id]) => context.removeDoc(projectOf(r, u), id));
+route('GET', '/context/docs/:id/text', (r, u, _b, [id]) => {
+  const d = context.getDoc(projectOf(r, u), id);
   const src = d.text ?? (['md', 'txt', 'csv', 'json'].includes(d.ext) ? d.file : null);
   if (!src) return { content: null, note: d.textError ?? null };
   const buf = fs.readFileSync(context.absPath(src));
@@ -515,7 +520,7 @@ const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin;
   const originOk = !!origin && allowedOrigins().has(origin);
   const headers: Record<string, string> = { 'cache-control': 'no-store' };
-  if (originOk) Object.assign(headers, { 'access-control-allow-origin': origin!, vary: 'Origin', 'access-control-allow-headers': 'content-type, x-ai-token', 'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS' });
+  if (originOk) Object.assign(headers, { 'access-control-allow-origin': origin!, vary: 'Origin', 'access-control-allow-headers': 'content-type, x-ai-token, x-melon-project', 'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS' });
   const send = (code: number, body: unknown) => { res.writeHead(code, { ...headers, 'content-type': 'application/json' }); res.end(JSON.stringify(body)); };
 
   if (!hostAllowed(req.headers.host, SERVICE_PORT)) return send(403, { error: 'Host not allowed' });
@@ -544,7 +549,7 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === '/context/docs' && req.method === 'POST') {
     try {
       const buf = await readRaw(req, context.MAX_DOC_BYTES);
-      return send(200, await context.addDoc(url.searchParams.get('name') ?? '', buf, url.searchParams.get('description') ?? ''));
+      return send(200, await context.addDoc(projectOf(req, url), url.searchParams.get('name') ?? '', buf, url.searchParams.get('description') ?? ''));
     } catch (e) { return send((e as any).status ?? 500, { error: (e as Error).message }); }
   }
   // Images pasted or dropped into a chat message: raw bytes in, the saved image back out for the thumbnails.
@@ -572,7 +577,7 @@ const server = http.createServer(async (req, res) => {
   const rawDoc = req.method === 'GET' && url.pathname.match(/^\/context\/docs\/([^/]+)\/raw$/);
   if (rawDoc) {
     try {
-      const d = context.getDoc(rawDoc[1]);
+      const d = context.getDoc(projectOf(req, url), rawDoc[1]);
       res.writeHead(200, { ...headers, 'content-type': context.mimeOf(d.ext), 'content-disposition': `inline; filename*=UTF-8''${encodeURIComponent(d.name)}` });
       return fs.createReadStream(context.absPath(d.file)).pipe(res);
     } catch (e) { return send((e as any).status ?? 500, { error: (e as Error).message }); }

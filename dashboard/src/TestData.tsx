@@ -4,7 +4,7 @@ import { usePersisted } from './usePersisted';
 
 // What the three text boxes mean for each kind of data (labels, examples and the hidden field).
 const KINDS: Record<string, { icon: string; label: string; value: string; secret?: string; ex: [string, string, string] }> = {
-  Accounts: { icon: '👤', label: 'Role / who', value: 'Username or email', secret: 'Password', ex: ['Admin', 'qa.admin@company.com', 'Signs in through PingOne'] },
+  Accounts: { icon: '👤', label: 'Role / who', value: 'Username or email', secret: 'Password', ex: ['Admin', 'qa.admin@company.com', 'Full access; signs in with SSO'] },
   Environments: { icon: '🌐', label: 'Environment', value: 'URL', secret: 'Access key / password (optional)', ex: ['UAT', 'https://sts-uat.example.com', 'Ask DevOps before running destructive tests here'] },
   'Input formats': { icon: '🔤', label: 'Field', value: 'Format / example', ex: ['Phone number', '+63 9XX XXX XXXX', 'Mobile only, no landlines'] },
   'Sample values': { icon: '📦', label: 'What', value: 'Value(s)', ex: ['Company names', 'Acme Holdings Inc., Northwind Power Corp.', 'Any valid name works'] },

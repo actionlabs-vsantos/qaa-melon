@@ -1,49 +1,51 @@
-import { db } from './db';
+import { db, onOpen } from './db';
 
 // Locked Test Reports (Export results -> Test Report -> Generate & lock). One report per local date: generating it saves a
 // snapshot of that moment (every case's status, the module counts, the defect list, the texts) and closes its period, so
 // the next report covers what happens after it (generated at 5:00 PM -> 5:01 PM belongs to the next day's report).
 // A locked report is never recalculated or changed: test_reports is append-only. A wording mistake is fixed with a
 // correction (reason required), kept next to it in test_report_corrections, also append-only; the newest one is shown.
-db.exec(`
-CREATE TABLE IF NOT EXISTS test_reports (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  report_date TEXT NOT NULL UNIQUE,  -- local YYYY-MM-DD
-  period_from TEXT NOT NULL,         -- ISO time of the previous report's lock ('' = the start of testing)
-  period_to TEXT NOT NULL,           -- ISO time of this lock
-  snapshot TEXT NOT NULL             -- JSON Snapshot
-);
-CREATE TABLE IF NOT EXISTS test_report_corrections (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  report_id INTEGER NOT NULL,
-  at TEXT NOT NULL,
-  reason TEXT NOT NULL,
-  texts TEXT NOT NULL                -- JSON { summary, bottlenecks }
-);
-CREATE TABLE IF NOT EXISTS test_report_date_corrections (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  report_id INTEGER NOT NULL,
-  at TEXT NOT NULL,
-  reason TEXT NOT NULL,
-  from_date TEXT NOT NULL,           -- the date shown before this correction
-  report_date TEXT NOT NULL          -- local YYYY-MM-DD the report is filed under from now on
-);
-CREATE TABLE IF NOT EXISTS test_report_defect_additions (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  report_id INTEGER NOT NULL,
-  at TEXT NOT NULL,
-  reason TEXT NOT NULL,
-  defects TEXT NOT NULL              -- JSON SnapDefect[]: Jira tickets added to the Defect Summary after the lock
-);
-CREATE TRIGGER IF NOT EXISTS test_report_defect_additions_no_delete BEFORE DELETE ON test_report_defect_additions BEGIN SELECT RAISE(ABORT, 'test_report_defect_additions is a permanent history'); END;
-CREATE TRIGGER IF NOT EXISTS test_report_defect_additions_no_update BEFORE UPDATE ON test_report_defect_additions BEGIN SELECT RAISE(ABORT, 'test_report_defect_additions is a permanent history'); END;
-CREATE TRIGGER IF NOT EXISTS test_report_date_corrections_no_delete BEFORE DELETE ON test_report_date_corrections BEGIN SELECT RAISE(ABORT, 'test_report_date_corrections is a permanent history'); END;
-CREATE TRIGGER IF NOT EXISTS test_report_date_corrections_no_update BEFORE UPDATE ON test_report_date_corrections BEGIN SELECT RAISE(ABORT, 'test_report_date_corrections is a permanent history'); END;
-CREATE TRIGGER IF NOT EXISTS test_reports_no_delete BEFORE DELETE ON test_reports BEGIN SELECT RAISE(ABORT, 'test_reports are locked'); END;
-CREATE TRIGGER IF NOT EXISTS test_reports_no_update BEFORE UPDATE ON test_reports BEGIN SELECT RAISE(ABORT, 'test_reports are locked'); END;
-CREATE TRIGGER IF NOT EXISTS test_report_corrections_no_delete BEFORE DELETE ON test_report_corrections BEGIN SELECT RAISE(ABORT, 'test_report_corrections is a permanent history'); END;
-CREATE TRIGGER IF NOT EXISTS test_report_corrections_no_update BEFORE UPDATE ON test_report_corrections BEGIN SELECT RAISE(ABORT, 'test_report_corrections is a permanent history'); END;
-`);
+onOpen(() => {
+  db.exec(`
+  CREATE TABLE IF NOT EXISTS test_reports (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    report_date TEXT NOT NULL UNIQUE,  -- local YYYY-MM-DD
+    period_from TEXT NOT NULL,         -- ISO time of the previous report's lock ('' = the start of testing)
+    period_to TEXT NOT NULL,           -- ISO time of this lock
+    snapshot TEXT NOT NULL             -- JSON Snapshot
+  );
+  CREATE TABLE IF NOT EXISTS test_report_corrections (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    report_id INTEGER NOT NULL,
+    at TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    texts TEXT NOT NULL                -- JSON { summary, bottlenecks }
+  );
+  CREATE TABLE IF NOT EXISTS test_report_date_corrections (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    report_id INTEGER NOT NULL,
+    at TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    from_date TEXT NOT NULL,           -- the date shown before this correction
+    report_date TEXT NOT NULL          -- local YYYY-MM-DD the report is filed under from now on
+  );
+  CREATE TABLE IF NOT EXISTS test_report_defect_additions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    report_id INTEGER NOT NULL,
+    at TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    defects TEXT NOT NULL              -- JSON SnapDefect[]: Jira tickets added to the Defect Summary after the lock
+  );
+  CREATE TRIGGER IF NOT EXISTS test_report_defect_additions_no_delete BEFORE DELETE ON test_report_defect_additions BEGIN SELECT RAISE(ABORT, 'test_report_defect_additions is a permanent history'); END;
+  CREATE TRIGGER IF NOT EXISTS test_report_defect_additions_no_update BEFORE UPDATE ON test_report_defect_additions BEGIN SELECT RAISE(ABORT, 'test_report_defect_additions is a permanent history'); END;
+  CREATE TRIGGER IF NOT EXISTS test_report_date_corrections_no_delete BEFORE DELETE ON test_report_date_corrections BEGIN SELECT RAISE(ABORT, 'test_report_date_corrections is a permanent history'); END;
+  CREATE TRIGGER IF NOT EXISTS test_report_date_corrections_no_update BEFORE UPDATE ON test_report_date_corrections BEGIN SELECT RAISE(ABORT, 'test_report_date_corrections is a permanent history'); END;
+  CREATE TRIGGER IF NOT EXISTS test_reports_no_delete BEFORE DELETE ON test_reports BEGIN SELECT RAISE(ABORT, 'test_reports are locked'); END;
+  CREATE TRIGGER IF NOT EXISTS test_reports_no_update BEFORE UPDATE ON test_reports BEGIN SELECT RAISE(ABORT, 'test_reports are locked'); END;
+  CREATE TRIGGER IF NOT EXISTS test_report_corrections_no_delete BEFORE DELETE ON test_report_corrections BEGIN SELECT RAISE(ABORT, 'test_report_corrections is a permanent history'); END;
+  CREATE TRIGGER IF NOT EXISTS test_report_corrections_no_update BEFORE UPDATE ON test_report_corrections BEGIN SELECT RAISE(ABORT, 'test_report_corrections is a permanent history'); END;
+  `);
+});
 
 type Row = Record<string, any>;
 export const BUCKETS = ['notStarted', 'passed', 'failed', 'blocked', 'inProgress', 'retest', 'deferred'] as const; // template columns C..I

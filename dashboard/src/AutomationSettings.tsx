@@ -31,11 +31,11 @@ export default function AutomationSettingsPanel() {
   return (
     <div className="settings">
       <div className="bug-field">
-        <div className="field-label">PingOne sign-in retry</div>
+        <div className="field-label">Sign-in retry</div>
         <label className="check">
           <input type="checkbox" checked={s.loginRetry} onChange={(e) => save({ loginRetry: e.target.checked })} /> Wait and rerun cases that failed on the sign-in
         </label>
-        <p className="muted small">When cases fail on the PingOne sign-in (e.g. it timed out), the run pauses, then reruns only those cases inside the same run. The run shows as running while it waits; Stop ends it.</p>
+        <p className="muted small">When cases fail on signing in to the app (e.g. the login page timed out), the run pauses, then reruns only those cases inside the same run. The run shows as running while it waits; Stop ends it.</p>
         {s.loginRetry && (
           <div className="auto-nums">
             <NumberField label="Wait" value={s.loginRetryWaitMin} min={1} max={60} unit="min" onSave={(n) => save({ loginRetryWaitMin: n })} />

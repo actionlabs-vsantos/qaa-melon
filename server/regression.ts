@@ -1,4 +1,4 @@
-import { db, NOT_TRASHED, LATEST_RUN } from './db';
+import { db, NOT_TRASHED, LATEST_RUN, onOpen } from './db';
 import { automatedIds } from './automation';
 import { applyVerdict, event, Ledger, recordOverride } from './history';
 import './groups'; // the suite is the "Regression" group: make sure case_groups exists
@@ -8,40 +8,42 @@ import './groups'; // the suite is the "Regression" group: make sure case_groups
 // latest status, their own issues (regression_issues / regression_events, append-only like the SIT history), corrections,
 // notes and Jira links. A regression finding reaches SIT only when the tester promotes it (a SIT correction, logged).
 // The suite = the automated cases in the "Regression" group (created on first use); a run can also take every automated case.
-db.exec(`
-CREATE TABLE IF NOT EXISTS regression_issues (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  test_case_id TEXT NOT NULL,
-  kind TEXT NOT NULL,              -- Bug | Blocked
-  status TEXT NOT NULL,            -- Open | Resolved | Reclassified
-  first_run_id INTEGER, first_seen_at TEXT NOT NULL,
-  last_run_id INTEGER,  last_seen_at TEXT NOT NULL,
-  occurrences INTEGER NOT NULL DEFAULT 1,
-  reopen_count INTEGER NOT NULL DEFAULT 0,
-  resolved_run_id INTEGER, resolved_at TEXT, resolution TEXT,
-  summary TEXT NOT NULL DEFAULT '',
-  filed_at TEXT,
-  UNIQUE (test_case_id, kind)
-);
-CREATE TABLE IF NOT EXISTS regression_events (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  test_case_id TEXT NOT NULL,
-  kind TEXT,
-  type TEXT NOT NULL,               -- opened | reopened | resolved | reclassified | override | override_reset | note | jira_linked | jira_unlinked | promoted
-  run_id INTEGER,
-  at TEXT NOT NULL,
-  from_status TEXT, to_status TEXT,
-  detail TEXT NOT NULL DEFAULT ''
-);
-CREATE INDEX IF NOT EXISTS idx_regression_events_case ON regression_events (test_case_id, id);
-CREATE TABLE IF NOT EXISTS regression_override (
-  test_case_id TEXT PRIMARY KEY, run_id INTEGER NOT NULL, status TEXT NOT NULL, comment TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS regression_jira (test_case_id TEXT PRIMARY KEY, issue_key TEXT NOT NULL, linked_at TEXT NOT NULL);
-CREATE TRIGGER IF NOT EXISTS regression_events_no_delete BEFORE DELETE ON regression_events BEGIN SELECT RAISE(ABORT, 'regression_events is a permanent history'); END;
-CREATE TRIGGER IF NOT EXISTS regression_events_no_update BEFORE UPDATE ON regression_events BEGIN SELECT RAISE(ABORT, 'regression_events is append-only'); END;
-CREATE TRIGGER IF NOT EXISTS regression_issues_no_delete BEFORE DELETE ON regression_issues BEGIN SELECT RAISE(ABORT, 'regression_issues is a permanent history'); END;
-`);
+onOpen(() => {
+  db.exec(`
+  CREATE TABLE IF NOT EXISTS regression_issues (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    test_case_id TEXT NOT NULL,
+    kind TEXT NOT NULL,              -- Bug | Blocked
+    status TEXT NOT NULL,            -- Open | Resolved | Reclassified
+    first_run_id INTEGER, first_seen_at TEXT NOT NULL,
+    last_run_id INTEGER,  last_seen_at TEXT NOT NULL,
+    occurrences INTEGER NOT NULL DEFAULT 1,
+    reopen_count INTEGER NOT NULL DEFAULT 0,
+    resolved_run_id INTEGER, resolved_at TEXT, resolution TEXT,
+    summary TEXT NOT NULL DEFAULT '',
+    filed_at TEXT,
+    UNIQUE (test_case_id, kind)
+  );
+  CREATE TABLE IF NOT EXISTS regression_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    test_case_id TEXT NOT NULL,
+    kind TEXT,
+    type TEXT NOT NULL,               -- opened | reopened | resolved | reclassified | override | override_reset | note | jira_linked | jira_unlinked | promoted
+    run_id INTEGER,
+    at TEXT NOT NULL,
+    from_status TEXT, to_status TEXT,
+    detail TEXT NOT NULL DEFAULT ''
+  );
+  CREATE INDEX IF NOT EXISTS idx_regression_events_case ON regression_events (test_case_id, id);
+  CREATE TABLE IF NOT EXISTS regression_override (
+    test_case_id TEXT PRIMARY KEY, run_id INTEGER NOT NULL, status TEXT NOT NULL, comment TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS regression_jira (test_case_id TEXT PRIMARY KEY, issue_key TEXT NOT NULL, linked_at TEXT NOT NULL);
+  CREATE TRIGGER IF NOT EXISTS regression_events_no_delete BEFORE DELETE ON regression_events BEGIN SELECT RAISE(ABORT, 'regression_events is a permanent history'); END;
+  CREATE TRIGGER IF NOT EXISTS regression_events_no_update BEFORE UPDATE ON regression_events BEGIN SELECT RAISE(ABORT, 'regression_events is append-only'); END;
+  CREATE TRIGGER IF NOT EXISTS regression_issues_no_delete BEFORE DELETE ON regression_issues BEGIN SELECT RAISE(ABORT, 'regression_issues is a permanent history'); END;
+  `);
+});
 
 type Row = Record<string, any>;
 export class RegressionError extends Error {

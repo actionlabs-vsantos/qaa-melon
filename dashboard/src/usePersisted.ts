@@ -1,8 +1,9 @@
 import { useCallback, useState } from 'react';
+import { projectKey } from './project';
 
-/** useState that remembers its value in localStorage (per browser), so filters survive tab switches and reloads. */
+/** useState that remembers its value in localStorage (per browser and project), so filters survive tab switches and reloads. */
 export function usePersisted<T>(key: string, initial: T) {
-  const full = 'sts-dashboard:' + key;
+  const full = projectKey(key);
   const [value, setValue] = useState<T>(() => {
     try {
       const raw = localStorage.getItem(full);

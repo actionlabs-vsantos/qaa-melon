@@ -11,6 +11,19 @@ export const RUNTIME_DIR = path.join(AI_DIR, 'runtime');
 export const LOG_DIR = path.join(AI_DIR, 'logs');
 for (const d of [AI_DIR, CONV_DIR, RUNTIME_DIR, LOG_DIR]) fs.mkdirSync(d, { recursive: true });
 
+// Melon QA projects (server/projects.ts): projects/<slug>/ with project.json; each keeps its chats and Project knowledge in
+// projects/<slug>/data/ai-terminal. A chat without a project (older ones, the tests) stays in AI_DIR.
+export const PROJECTS_DIR = path.join(REPO_ROOT, 'projects');
+export const isProject = (slug: unknown): slug is string => typeof slug === 'string' && /^[a-z0-9][a-z0-9-]{0,39}$/.test(slug) && fs.existsSync(path.join(PROJECTS_DIR, slug, 'project.json'));
+export const projectAiDir = (slug: string) => (slug ? path.join(PROJECTS_DIR, slug, 'data', 'ai-terminal') : AI_DIR);
+export const projectSlugs = () => { try { return fs.readdirSync(PROJECTS_DIR).filter(isProject); } catch { return []; } };
+/** A project's name and the application it tests (from project.json and its .env). */
+export function projectInfoOf(slug: string): { slug: string; name: string; appName: string; appDescription: string } {
+  const env = (key: string) => { try { return (fs.readFileSync(path.join(PROJECTS_DIR, slug, '.env'), 'utf8').match(new RegExp(`^${key}=(.*)$`, 'm'))?.[1] ?? '').trim(); } catch { return ''; } };
+  const name = readJson<{ name?: string }>(path.join(PROJECTS_DIR, slug, 'project.json'), {}).name || slug;
+  return { slug, name, appName: env('APP_NAME') || name, appDescription: env('APP_DESCRIPTION') };
+}
+
 export const SERVICE_PORT = Number(process.env.AI_TERMINAL_PORT ?? 3002);
 export const SUPERVISOR_PORT = Number(process.env.AI_SUPERVISOR_PORT ?? 3003);
 export const QA_PORT = Number(process.env.DASHBOARD_PORT ?? 3001);

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { db } from './db';
+import { db, onOpen, projectRoot } from './db';
 
 // User Access Management (UAM) track. UAM-001, UAM-002, ... are test cases that check the roles of the app under test work as
 // intended: what each role can see and do, role assignment rules, combined roles, SoD and sign-in per role. They are kept
@@ -33,32 +33,34 @@ export const UAM_FIELDS: Record<string, string> = {
 
 export const UAM_STATUSES = ['Draft', 'Ready', 'Needs update'];
 
-db.exec(`
-CREATE TABLE IF NOT EXISTS uam_cases (
-  id TEXT PRIMARY KEY,
-  area TEXT NOT NULL DEFAULT '',
-  role TEXT NOT NULL DEFAULT '',
-  name TEXT NOT NULL,
-  description TEXT NOT NULL DEFAULT '',
-  preconditions TEXT NOT NULL DEFAULT '',
-  test_data TEXT NOT NULL DEFAULT '',
-  steps TEXT NOT NULL DEFAULT '',
-  expected TEXT NOT NULL DEFAULT '',
-  priority TEXT NOT NULL DEFAULT 'Medium',
-  requirement_ids TEXT NOT NULL DEFAULT '',
-  notes TEXT NOT NULL DEFAULT '',
-  status TEXT NOT NULL DEFAULT 'Draft',
-  created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS uam_changes (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, case_id TEXT NOT NULL, field TEXT NOT NULL,
-  old_value TEXT, new_value TEXT, reason TEXT NOT NULL DEFAULT '', at TEXT NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_uam_changes ON uam_changes (case_id, id);
-CREATE TRIGGER IF NOT EXISTS uam_changes_no_delete BEFORE DELETE ON uam_changes BEGIN SELECT RAISE(ABORT, 'uam_changes is a permanent history'); END;
-CREATE TRIGGER IF NOT EXISTS uam_changes_no_update BEFORE UPDATE ON uam_changes BEGIN SELECT RAISE(ABORT, 'uam_changes is append-only'); END;
-`);
+onOpen(() => {
+  db.exec(`
+  CREATE TABLE IF NOT EXISTS uam_cases (
+    id TEXT PRIMARY KEY,
+    area TEXT NOT NULL DEFAULT '',
+    role TEXT NOT NULL DEFAULT '',
+    name TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    preconditions TEXT NOT NULL DEFAULT '',
+    test_data TEXT NOT NULL DEFAULT '',
+    steps TEXT NOT NULL DEFAULT '',
+    expected TEXT NOT NULL DEFAULT '',
+    priority TEXT NOT NULL DEFAULT 'Medium',
+    requirement_ids TEXT NOT NULL DEFAULT '',
+    notes TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'Draft',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS uam_changes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, case_id TEXT NOT NULL, field TEXT NOT NULL,
+    old_value TEXT, new_value TEXT, reason TEXT NOT NULL DEFAULT '', at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_uam_changes ON uam_changes (case_id, id);
+  CREATE TRIGGER IF NOT EXISTS uam_changes_no_delete BEFORE DELETE ON uam_changes BEGIN SELECT RAISE(ABORT, 'uam_changes is a permanent history'); END;
+  CREATE TRIGGER IF NOT EXISTS uam_changes_no_update BEFORE UPDATE ON uam_changes BEGIN SELECT RAISE(ABORT, 'uam_changes is append-only'); END;
+  `);
+});
 
 const ID = /^UAM-\d+$/;
 const now = () => new Date().toISOString();
@@ -120,15 +122,15 @@ export const caseChanges = (id: string) =>
 
 // ---- automation and runs ----
 
-const SPEC_DIR = path.resolve(__dirname, '..', 'tests', 'uam');
+const specDir = () => path.join(projectRoot(), 'tests', 'uam');
 const TITLE = /\btest(?:\.\w+)?\(\s*['"`](UAM-\d+)\b/g;
 
 /** Cases with a test in tests/uam/ whose title starts with their ID. */
 export function automatedIds(): Set<string> {
   const ids = new Set<string>();
-  if (!fs.existsSync(SPEC_DIR)) return ids;
-  for (const f of fs.readdirSync(SPEC_DIR)) {
-    if (f.endsWith('.spec.ts')) for (const m of fs.readFileSync(path.join(SPEC_DIR, f), 'utf8').matchAll(TITLE)) ids.add(m[1]);
+  if (!fs.existsSync(specDir())) return ids;
+  for (const f of fs.readdirSync(specDir())) {
+    if (f.endsWith('.spec.ts')) for (const m of fs.readFileSync(path.join(specDir(), f), 'utf8').matchAll(TITLE)) ids.add(m[1]);
   }
   return ids;
 }

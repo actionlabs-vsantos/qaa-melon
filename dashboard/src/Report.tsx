@@ -117,7 +117,7 @@ function TitleEdit({ value, onSave }: { value: string; onSave: (t: string) => vo
   const [v, setV] = useState(value);
   useEffect(() => setV(value), [value]);
   return (
-    <input value={v} placeholder="e.g. As a user, I can add a stockholder" style={{ width: '100%' }}
+    <input value={v} placeholder="e.g. As a user, I can reset my password" style={{ width: '100%' }}
       onChange={(e) => setV(e.target.value)} onBlur={() => v.trim() !== value && onSave(v)}
       onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />
   );

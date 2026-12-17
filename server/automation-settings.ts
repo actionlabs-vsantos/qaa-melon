@@ -2,7 +2,7 @@ import { db } from './db';
 
 // Settings → Automation: what happens after a run by itself. Stored as one JSON value in the meta table.
 export interface AutomationSettings {
-  loginRetry: boolean;        // a run that failed on the PingOne sign-in waits, then reruns the cases it hit
+  loginRetry: boolean;        // a run that failed on the sign-in waits, then reruns the cases it hit
   loginRetryWaitMin: number;  // minutes to wait before such a rerun
   loginRetryMax: number;      // reruns per run for sign-in failures
   autoReview: boolean;        // after a failed run, Claude reviews each failed case (app bug / automation issue / environment)

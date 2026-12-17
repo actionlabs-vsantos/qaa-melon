@@ -5,8 +5,9 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { promisify } from 'node:util';
 import { DatabaseSync } from 'node:sqlite';
-import { db, DATA_DIR } from './db';
-import { AI_DIR } from './knowledge';
+import { db, dataDir, currentProject, withProject } from './db';
+import { aiDir } from './knowledge';
+import { listProjects, projectDir } from './projects';
 import { findMyDrive, driveAppInstalled, GOOGLE_FOLDER, DRIVE_DOWNLOAD } from './google-drive';
 
 // Settings → Backup: one .zip of the QA data, made by hand or on a schedule, saved in a local folder, optionally copied to a
@@ -32,7 +33,8 @@ interface BackupState {
 const REPO_ROOT = path.resolve(__dirname, '..');
 const SETTINGS_KEY = 'backup_settings';
 const STATE_KEY = 'backup_state';
-const FILE_RE = /^sts-qa-backup-\d{4}-\d{2}-\d{2}_\d{6}\.zip$/;
+// Backups of every project can share a folder: the file name carries the project, and pruning only counts its own.
+const fileRe = () => new RegExp(`^melon-${currentProject()}-backup-\\d{4}-\\d{2}-\\d{2}_\\d{6}\\.zip$`);
 const DEFAULTS: BackupSettings = {
   localDir: path.join(os.homedir(), 'Documents', 'Melon-QA-Backups'), copyDir: '', googleDir: '',
   include: { database: true, knowledge: true, screenshots: true, exports: true, aiChats: false, passwords: false },
@@ -40,12 +42,15 @@ const DEFAULTS: BackupSettings = {
 };
 
 // Folders of each part, with the path they get inside the zip (the same layout as the project, so a restore is a copy).
-const FOLDERS: Record<Exclude<BackupPart, 'database' | 'passwords'>, { dir: string; as: string }[]> = {
-  knowledge: [{ dir: path.join(AI_DIR, 'context'), as: 'data/ai-terminal/context' }],
-  screenshots: [{ dir: path.join(DATA_DIR, 'artifacts'), as: 'data/artifacts' }],
-  exports: [{ dir: path.join(DATA_DIR, 'case-exports'), as: 'data/case-exports' }, { dir: path.join(DATA_DIR, 'rtm-exports'), as: 'data/rtm-exports' }],
-  aiChats: [{ dir: path.join(AI_DIR, 'conversations'), as: 'data/ai-terminal/conversations' }, { dir: path.join(AI_DIR, 'attachments'), as: 'data/ai-terminal/attachments' }],
-};
+// Paths are the current project's; inside the zip they are relative to its folder (projects/<slug>/).
+type FolderPart = Exclude<BackupPart, 'database' | 'passwords'>;
+const folders = (): Record<FolderPart, { dir: string; as: string }[]> => ({
+  knowledge: [{ dir: path.join(aiDir(), 'context'), as: 'data/ai-terminal/context' }],
+  screenshots: [{ dir: path.join(dataDir(), 'artifacts'), as: 'data/artifacts' }],
+  exports: [{ dir: path.join(dataDir(), 'case-exports'), as: 'data/case-exports' }, { dir: path.join(dataDir(), 'rtm-exports'), as: 'data/rtm-exports' }],
+  aiChats: [{ dir: path.join(aiDir(), 'conversations'), as: 'data/ai-terminal/conversations' }],
+});
+const FOLDER_PARTS: FolderPart[] = ['knowledge', 'screenshots', 'exports', 'aiChats'];
 
 export class BackupError extends Error {
   constructor(message: string, public status = 400) { super(message); }
@@ -121,11 +126,19 @@ function nextRun(s: BackupSettings, st: BackupState, at = new Date()): Date | nu
 }
 
 export function startBackupScheduler() {
+  // Every project has its own schedule; one backup runs at a time, so a project that is due waits for the next tick.
   const tick = () => {
-    const due = nextRun(backupSettings(), state());
-    if (!due || due > new Date() || running) return;
-    setState({ lastScheduledAt: new Date().toISOString() }); // one attempt per slot, even when it fails
-    runBackup('scheduled').catch((e) => console.warn('Scheduled backup failed:', (e as Error).message));
+    for (const p of listProjects()) {
+      if (running) return;
+      try {
+        withProject(p.slug, () => {
+          const due = nextRun(backupSettings(), state());
+          if (!due || due > new Date()) return;
+          setState({ lastScheduledAt: new Date().toISOString() }); // one attempt per slot, even when it fails
+          runBackup('scheduled').catch((e) => console.warn(`Scheduled backup of ${p.slug} failed:`, (e as Error).message));
+        });
+      } catch (e) { console.warn(`Backup schedule of ${p.slug}:`, (e as Error).message); }
+    }
   };
   setTimeout(tick, 30_000);
   setInterval(tick, 60_000);
@@ -203,12 +216,12 @@ async function writeZip(file: string, entries: Entry[]) {
 const RESTORE = `Melon QA dashboard backup
 =========================
 
-This zip has the same layout as the project folder (D:\\automation\\qaa-melon or wherever it lives).
+This zip has the same layout as the project's folder (projects\\<project> in the Melon QA folder).
 
 To restore:
 1. Stop the dashboard (QA API, AI Terminal and supervisor) so nothing writes to data/ while you copy.
 2. Keep a copy of the current data folder first (e.g. rename data to data-before-restore).
-3. Unzip this file and copy its "data" folder into the project folder, replacing the files it contains.
+3. Unzip this file and copy its "data" folder into the project's folder, replacing the files it contains.
 4. Start the dashboard again and check Test cases, Run history and Bug & blocked history.
 
 Saved test-data passwords are only inside if "Test-data passwords" was ticked (see manifest.json);
@@ -233,7 +246,7 @@ async function makeBackup(trigger: string) {
   try {
     checkDir(s.localDir, 'The local folder');
     if (!parts.length) throw new BackupError('Nothing is ticked under “What to back up”.');
-    tmp = await fsp.mkdtemp(path.join(os.tmpdir(), 'sts-qa-backup-'));
+    tmp = await fsp.mkdtemp(path.join(os.tmpdir(), 'melon-qa-backup-'));
     const entries: Entry[] = [];
 
     if (s.include.database) {
@@ -249,7 +262,7 @@ async function makeBackup(trigger: string) {
     const counts: Record<string, number> = {};
     for (const part of parts) {
       if (part === 'database' || part === 'passwords') continue;
-      for (const f of FOLDERS[part]) {
+      for (const f of folders()[part as FolderPart]) {
         const files = await filesIn(f.dir);
         counts[part] = (counts[part] ?? 0) + files.length;
         for (const file of files) entries.push({ name: `${f.as}/${path.relative(f.dir, file).split(path.sep).join('/')}`, file });
@@ -257,13 +270,13 @@ async function makeBackup(trigger: string) {
     }
     const manifest = {
       createdAt: startedAt.toISOString(), trigger, parts, testDataPasswords: s.include.database && s.include.passwords,
-      files: counts, source: REPO_ROOT, host: os.hostname(),
+      files: counts, source: projectDir(currentProject()), host: os.hostname(),
     };
     entries.push({ name: 'manifest.json', data: Buffer.from(JSON.stringify(manifest, null, 2)) }, { name: 'README-RESTORE.txt', data: Buffer.from(RESTORE.replace(/\n/g, '\r\n')) });
 
     const p2 = (n: number) => String(n).padStart(2, '0');
     const t = startedAt;
-    const name = `sts-qa-backup-${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())}_${p2(t.getHours())}${p2(t.getMinutes())}${p2(t.getSeconds())}.zip`;
+    const name = `melon-${currentProject()}-backup-${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())}_${p2(t.getHours())}${p2(t.getMinutes())}${p2(t.getSeconds())}.zip`;
     await fsp.mkdir(s.localDir, { recursive: true });
     const target = path.join(s.localDir, name);
     await writeZip(`${target}.partial`, entries);
@@ -292,7 +305,7 @@ async function makeBackup(trigger: string) {
 /** Keeps the newest `keep` backups made by this feature in a folder (other files there are never touched). */
 async function prune(dir: string, keep: number) {
   if (!keep) return;
-  const files = (await fsp.readdir(dir)).filter((f) => FILE_RE.test(f)).sort();
+  const files = (await fsp.readdir(dir)).filter((f) => fileRe().test(f)).sort();
   for (const f of files.slice(0, Math.max(0, files.length - keep))) await fsp.unlink(path.join(dir, f)).catch(() => undefined);
 }
 
@@ -307,7 +320,7 @@ async function sizeOf(dirs: string[]) {
 async function listDir(dir: string) {
   if (!dir) return [];
   try {
-    const names = (await fsp.readdir(dir)).filter((f) => FILE_RE.test(f)).sort().reverse();
+    const names = (await fsp.readdir(dir)).filter((f) => fileRe().test(f)).sort().reverse();
     return await Promise.all(names.map(async (name) => {
       const st = await fsp.stat(path.join(dir, name));
       return { name, size: st.size, createdAt: st.mtime.toISOString() };
@@ -322,9 +335,9 @@ export async function backupStatus() {
   const [local, copy, cloud] = await Promise.all([listDir(s.localDir), listDir(s.copyDir), listDir(s.googleDir)]);
   const inCopy = new Set(copy.map((b) => b.name));
   const inGoogle = new Set(cloud.map((b) => b.name));
-  const dbSize = fs.existsSync(path.join(DATA_DIR, 'dashboard.db')) ? fs.statSync(path.join(DATA_DIR, 'dashboard.db')).size : 0;
+  const dbSize = fs.existsSync(path.join(dataDir(), 'dashboard.db')) ? fs.statSync(path.join(dataDir(), 'dashboard.db')).size : 0;
   const sizes: Partial<Record<BackupPart, number>> = { database: dbSize };
-  for (const k of Object.keys(FOLDERS) as (keyof typeof FOLDERS)[]) sizes[k] = await sizeOf(FOLDERS[k].map((f) => f.dir));
+  for (const k of FOLDER_PARTS) sizes[k] = await sizeOf(folders()[k].map((f) => f.dir));
   const next = nextRun(s, st);
   return {
     settings: s, sizes, running: !!running, nextRun: next ? next.toISOString() : null,
@@ -340,7 +353,7 @@ export async function backupStatus() {
 
 /** Full path of a backup in the local folder, for download. */
 export function backupFile(name: string) {
-  if (!FILE_RE.test(name)) throw new BackupError('Unknown backup', 404);
+  if (!fileRe().test(name)) throw new BackupError('Unknown backup', 404);
   const file = path.join(backupSettings().localDir, name);
   if (!fs.existsSync(file)) throw new BackupError('This backup is no longer in the local folder', 404);
   return file;

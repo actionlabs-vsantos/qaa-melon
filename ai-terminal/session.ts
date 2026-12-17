@@ -27,7 +27,8 @@ const PLATFORM_TOOLS = ['mcp__platform__platform_status', 'mcp__platform__notify
 const READ_ONLY_CHECKS = ['node ai-terminal/tools/check-ui.cjs:*', 'node ai-terminal/tools/test-case.cjs show:*', 'npx tsc --noEmit:*', 'npm run dashboard:build', 'npm --prefix dashboard run build:*'];
 const PRE_APPROVED = ['Bash', 'PowerShell'].flatMap((shell) => READ_ONLY_CHECKS.map((c) => `${shell}(${c})`));
 // The QA database and its backups are never edited through the file tools, whatever the permission mode.
-const DENY_RULES = ['Edit(./data/**)', 'Write(./data/**)', 'MultiEdit(./data/**)'];
+// The QA databases and AI Terminal data: the platform's data/ and every project's data/.
+const DENY_RULES = ['Edit(./data/**)', 'Write(./data/**)', 'MultiEdit(./data/**)', 'Edit(./projects/*/data/**)', 'Write(./projects/*/data/**)', 'MultiEdit(./projects/*/data/**)'];
 const SILENCE_WARN_MS = 10 * 60_000;
 // Usage limit: continue this long after the reset time, or this long from now when the CLI did not say when it resets.
 const LIMIT_GRACE_MS = Number(process.env.AI_LIMIT_GRACE_MS ?? 30_000);
@@ -143,7 +144,7 @@ export class ClaudeSession {
       const args = [
         '-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--include-partial-messages',
         '--permission-prompt-tool', 'stdio', '--permission-mode', 'default',
-        '--append-system-prompt', `${systemPrompt()}\n\n${c.auto.system}`,
+        '--append-system-prompt', `${systemPrompt(c.mode, 'claude', c.project)}\n\n${c.auto.system}`,
         // User settings only: they hold the security-guard hook, while the project's settings pre-approve Edit, Write and
         // any "npx playwright" command, which would go around the policy.
         '--setting-sources', 'user', '--strict-mcp-config', '--add-dir', TEMP_DIR,
@@ -161,14 +162,14 @@ export class ClaudeSession {
       if (c.model) args.push('--model', c.model);
       return args;
     }
-    const promptFile = path.join(RUNTIME_DIR, 'prompt.md');
-    fs.writeFileSync(promptFile, systemPrompt());
+    const promptFile = path.join(RUNTIME_DIR, `prompt-${c.id}.md`); // per chat: chats of different projects get different prompts
+    fs.writeFileSync(promptFile, systemPrompt(c.mode, 'claude', c.project));
     const mcpFile = path.join(RUNTIME_DIR, `mcp-${c.id}.json`);
     writeJson(mcpFile, {
       mcpServers: {
         platform: {
           type: 'stdio', command: process.execPath, args: [TSX_CLI, MCP_SCRIPT],
-          env: { AI_TERMINAL_URL: this.service.url, AI_TERMINAL_TOKEN: this.service.token, AI_CONVERSATION_ID: c.id },
+          env: { AI_TERMINAL_URL: this.service.url, AI_TERMINAL_TOKEN: this.service.token, AI_CONVERSATION_ID: c.id, MELON_PROJECT: c.project ?? '' },
         },
       },
     });
@@ -195,7 +196,8 @@ export class ClaudeSession {
     this.buf = '';
     this.stopRequested = false;
     this.setStatus('starting');
-    const proc = spawnCli(this.spawnArgs(resume), { cwd: workingDir(), stdio: ['pipe', 'pipe', 'pipe'], env: { TEMP: TEMP_DIR, TMP: TEMP_DIR } });
+    // MELON_PROJECT: the helper tools (ai-terminal/tools/*.cjs) call the dashboard API for this chat's project.
+    const proc = spawnCli(this.spawnArgs(resume), { cwd: workingDir(), stdio: ['pipe', 'pipe', 'pipe'], env: { TEMP: TEMP_DIR, TMP: TEMP_DIR, MELON_PROJECT: this.conv.project ?? '' } });
     this.proc = proc;
     this.pid = proc.pid ?? null;
     this.raw('!', `spawned pid ${proc.pid}${resume ? ` --resume ${resume}` : ''}`);
@@ -424,7 +426,7 @@ export class ClaudeSession {
   /** Auto-fix session: nobody is there to approve, so the policy answers right away. Refusals stay visible in the chat. */
   private async autofixDecide(requestId: string, toolName: string, input: any) {
     let d: autofix.Decision;
-    try { d = await autofix.decide(toolName, input, !!this.conv.auto?.edits); } catch (e) { d = { allow: false, message: `Policy error: ${(e as Error).message}` }; }
+    try { d = await autofix.decide(toolName, input, !!this.conv.auto?.edits, this.conv.project ?? ''); } catch (e) { d = { allow: false, message: `Policy error: ${(e as Error).message}` }; }
     const fp = input?.file_path ?? input?.notebook_path;
     if (d.allow && FILE_TOOLS.has(toolName) && typeof fp === 'string') {
       try { autofix.snapshot(this.conv.id, fp); } catch (e) { d = { allow: false, message: `Could not keep a copy of ${fp} before the change: ${(e as Error).message}` }; }

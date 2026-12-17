@@ -1,3 +1,4 @@
+import { currentProject } from '../project';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePersisted } from '../usePersisted';
 import { useFillViewport } from '../useFillViewport';
@@ -114,6 +115,7 @@ export default function AiTerminal({ onOpenSettings }: { onOpenSettings: () => v
     const isActive = ev.convId && ev.convId === activeRef.current;
     switch (ev.type) {
       case 'conv.updated':
+        if ((ev.conv.project ?? '') !== currentProject()) break; // a chat of another project
         setConvs((l) => [ev.conv, ...l.filter((c) => c.id !== ev.conv.id)].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)));
         if (ev.conv.id === activeRef.current) setConv((c) => (c ? { ...c, ...ev.conv } : c));
         break;

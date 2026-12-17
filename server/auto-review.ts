@@ -1,24 +1,26 @@
-import { db, NOT_TRASHED } from './db';
+import { db, NOT_TRASHED, onOpen } from './db';
 import { automationSettings } from './automation-settings';
 import { activeRunId, rerunRun } from './runner';
 import { recordNote } from './history';
 
 // Auto-review of failed runs (Settings → Automation). The QA API keeps the settings and one record per reviewed run; the
 // AI Terminal service asks for the next run to review, runs a locked-down Claude session on it and posts the report back.
-db.exec(`
-CREATE TABLE IF NOT EXISTS auto_reviews (
-  run_id INTEGER PRIMARY KEY,
-  status TEXT NOT NULL,              -- queued | running | done | failed
-  autofix INTEGER NOT NULL DEFAULT 0,
-  requested_at TEXT NOT NULL, started_at TEXT, finished_at TEXT,
-  conv_id TEXT,                      -- AI Terminal conversation with the full session
-  summary TEXT NOT NULL DEFAULT '',
-  cases TEXT NOT NULL DEFAULT '[]',  -- JSON [{ id, verdict, reason, evidence, fix, verified, suggestion }]
-  changed_files TEXT NOT NULL DEFAULT '[]',
-  diff TEXT NOT NULL DEFAULT '',
-  denied TEXT NOT NULL DEFAULT '[]', -- JSON [{ tool, detail }]: what the session asked for and was refused
-  cost_usd REAL, error TEXT, rerun TEXT
-)`);
+onOpen(() => {
+  db.exec(`
+  CREATE TABLE IF NOT EXISTS auto_reviews (
+    run_id INTEGER PRIMARY KEY,
+    status TEXT NOT NULL,              -- queued | running | done | failed
+    autofix INTEGER NOT NULL DEFAULT 0,
+    requested_at TEXT NOT NULL, started_at TEXT, finished_at TEXT,
+    conv_id TEXT,                      -- AI Terminal conversation with the full session
+    summary TEXT NOT NULL DEFAULT '',
+    cases TEXT NOT NULL DEFAULT '[]',  -- JSON [{ id, verdict, reason, evidence, fix, verified, suggestion }]
+    changed_files TEXT NOT NULL DEFAULT '[]',
+    diff TEXT NOT NULL DEFAULT '',
+    denied TEXT NOT NULL DEFAULT '[]', -- JSON [{ tool, detail }]: what the session asked for and was refused
+    cost_usd REAL, error TEXT, rerun TEXT
+  )`);
+});
 
 export class AutoReviewError extends Error {
   constructor(message: string, public status = 400) { super(message); }

@@ -1,15 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { db } from './db';
+import { db, onOpen, currentProject } from './db';
+import { projectEnv } from './projects';
 
 // Test data the tester keeps on hand: accounts, environments, input formats, sample values. A loose reference for people
 // and for the AI Terminal (which reads it before it invents data). The automation itself still signs in with .env.
 // Every item is: category + label + value (e.g. a username or URL) + an optional hidden secret (e.g. a password) + notes.
-db.exec(`CREATE TABLE IF NOT EXISTS test_data (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  category TEXT NOT NULL, label TEXT NOT NULL, value TEXT NOT NULL DEFAULT '', secret TEXT NOT NULL DEFAULT '',
-  notes TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL
-)`);
+onOpen(() => {
+  db.exec(`CREATE TABLE IF NOT EXISTS test_data (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    category TEXT NOT NULL, label TEXT NOT NULL, value TEXT NOT NULL DEFAULT '', secret TEXT NOT NULL DEFAULT '',
+    notes TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL
+  )`);
+});
 
 export const CATEGORIES = ['Accounts', 'Environments', 'Input formats', 'Sample values', 'Other'] as const;
 
@@ -71,18 +74,16 @@ export function deleteTestData(id: number) {
 // passwords stay in .env until the tester chooses to type them here.
 function seed() {
   if (db.prepare("SELECT 1 FROM meta WHERE key = 'test_data_seeded'").get()) return;
-  let baseUrl = process.env.BASE_URL ?? '';
-  if (!baseUrl) {
-    try { baseUrl = fs.readFileSync(path.resolve(__dirname, '..', '.env'), 'utf8').match(/^BASE_URL=(.+)$/m)?.[1].trim() ?? ''; } catch { /* no .env */ }
-  }
+  const baseUrl = projectEnv(currentProject(), 'BASE_URL');
   const items: [string, string, string, string][] = [
-    ['Environments', 'App (Dev)', baseUrl, 'BASE_URL in .env, used by every automation run.'],
-    ['Accounts', 'Admin', '', 'Automation signs in with STS_USERNAME / STS_PASSWORD from .env.'],
-    ['Input formats', 'Generated names / usernames', '<purpose><MMDDHHmm>  e.g. newuser10130103', 'Max 16 characters before the @domain. humanId() in tests/helpers/testData.ts.'],
+    ['Environments', 'App (Dev)', baseUrl, 'BASE_URL in this project\'s .env, used by every automation run.'],
+    ['Accounts', 'Admin', '', 'Automation signs in with TEST_USERNAME / TEST_PASSWORD from this project\'s .env.'],
   ];
   const now = new Date().toISOString();
   const ins = db.prepare('INSERT INTO test_data (category, label, value, notes, updated_at) VALUES (?, ?, ?, ?, ?)');
   for (const [c, l, v, n] of items) ins.run(c, l, v, n, now);
   db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('test_data_seeded', ?)").run(now);
 }
-seed();
+onOpen(() => {
+  seed();
+});

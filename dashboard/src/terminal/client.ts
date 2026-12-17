@@ -24,7 +24,7 @@ export type Item =
 export interface ImageRef { id: string; name: string; ext?: string; size?: number }
 export interface ChangedFile { path: string; action: 'edited' | 'created' | 'written' | 'deleted'; at: string; count: number }
 export interface ConversationMeta {
-  id: string; title: string; createdAt: string; updatedAt: string; engine?: Engine; model: string; mode: WorkMode; permissionMode: PermissionMode;
+  id: string; title: string; createdAt: string; updatedAt: string; project?: string; engine?: Engine; model: string; mode: WorkMode; permissionMode: PermissionMode;
   sessionId: string | null; resolvedModel: string | null; costUsd: number; preview: string; itemCount: number;
   auto?: { kind: string; label: string } | null; // an automatic run started by the dashboard: read-only
   autoContinue?: { at: string; noticeId: string } | null; // stopped by the usage limit: continues by itself at this time
