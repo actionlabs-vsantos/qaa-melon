@@ -240,7 +240,7 @@ export function addRegressionNote(caseId: string, text: string) {
 export function setRegressionJira(caseId: string, raw: string) {
   const s = String(raw ?? '').trim();
   const key = (/(?:\/browse\/|selectedIssue=)([A-Z][A-Z0-9_]*-\d+)/i.exec(s)?.[1] ?? s).toUpperCase();
-  if (key && !/^[A-Z][A-Z0-9_]*-\d+$/.test(key)) throw new RegressionError('Enter a Jira issue key like STS-123, or paste the issue link');
+  if (key && !/^[A-Z][A-Z0-9_]*-\d+$/.test(key)) throw new RegressionError('Enter a Jira issue key like PROJ-123, or paste the issue link');
   const previous = (db.prepare('SELECT issue_key FROM regression_jira WHERE test_case_id = ?').get(caseId) as Row | undefined)?.issue_key ?? null;
   if (key === (previous ?? '')) return { ok: true, key: previous };
   const at = now();

@@ -33,7 +33,7 @@ function parseDraft(text: string): { summary: string; bottlenecks: ReportBottlen
 
 export default function TestReport({ groups, onClose }: { groups: CaseGroup[]; onClose: () => void }) {
   const [picked, setPicked] = usePersisted<number[]>('report.groups', []);
-  const [info, setInfo] = usePersisted<ReportInfo>('report.info', { projectName: 'AP Stock Transfer System', testLead: '', phase: '', plannedStart: '', plannedEnd: '' });
+  const [info, setInfo] = usePersisted<ReportInfo>('report.info', { projectName: '', testLead: '', phase: '', plannedStart: '', plannedEnd: '' });
   const [tab, setTab] = useState<'new' | 'history'>('new');
   const [refresh, setRefresh] = useState(0); // a new plan after locking
   const [status, setStatus] = useState(''); // '' = the suggested one
@@ -79,7 +79,7 @@ export default function TestReport({ groups, onClose }: { groups: CaseGroup[]; o
   const resetDrafts = () => { if (plan) { edited.current = false; setSummary(plan.summary); setBottlenecks(plan.bottlenecks); setNote(null); } };
   const groupLabel = chosen.length ? chosen.map((g) => g.name).join(' and ') : '';
   const reportDate = plan?.reportDate ?? '';
-  const defaultName = `${groupLabel ? `${groupLabel} ` : 'AP STS '}Test Report ${reportDate}`;
+  const defaultName = `${groupLabel ? `${groupLabel} ` : 'Melon QA '}Test Report ${reportDate}`;
   const copyPrevious = () => { if (plan?.previous) { edited.current = true; setBottlenecks(plan.previous.bottlenecks.map((b) => ({ ...b }))); } };
 
   const draftWithClaude = async () => {

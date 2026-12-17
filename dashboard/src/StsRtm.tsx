@@ -5,7 +5,7 @@ import { usePersisted } from './usePersisted';
 import { ai, ServiceDown } from './terminal/client';
 
 /**
- * Export results → STS RTM: the BA's Requirements Traceability Matrix (newest one in AI Terminal → Project knowledge)
+ * Export results → RTM: the BA's Requirements Traceability Matrix (newest one in AI Terminal → Project knowledge)
  * with the QA columns filled from the test cases' Requirement IDs and latest results. With "Scenario wording by Claude
  * Code" on, a background Claude Code run (kept read-only in the AI Terminal history) groups each requirement's cases
  * into test scenarios for column K; if it fails or takes too long, the plain Feature lines are used instead.
@@ -28,7 +28,7 @@ function save(blob: Blob, name: string) {
 /** Runs the wording in the AI Terminal and waits for Claude's reply. Throws with a readable reason. */
 async function claudeWording(plan: RtmPlan, onRun: (id: string) => void): Promise<{ id: string; text: string }> {
   const { id } = await ai.autoRun({
-    kind: 'sts-rtm', label: 'STS RTM', title: `STS RTM wording – ${day(new Date().toISOString())}`,
+    kind: 'sts-rtm', label: 'RTM', title: `RTM wording – ${day(new Date().toISOString())}`,
     system: plan.prompt.system, prompt: plan.prompt.text,
   });
   onRun(id);
@@ -81,7 +81,7 @@ export default function StsRtm({ onClose }: { onClose: () => void }) {
     return () => clearInterval(t);
   }, [phase]);
 
-  const defaultName = `STS Requirements Traceability Matrix ${new Date().toISOString().slice(0, 10)}`;
+  const defaultName = `Requirements Traceability Matrix ${new Date().toISOString().slice(0, 10)}`;
   const busy = phase === 'wording' || phase === 'building';
 
   const generate = async () => {
@@ -122,8 +122,8 @@ export default function StsRtm({ onClose }: { onClose: () => void }) {
   return (
     <div className="overlay" onClick={() => !busy && onClose()}>
       <aside className="drawer export-drawer" onClick={(e) => e.stopPropagation()}>
-        <div className="panel-head"><h3>STS RTM</h3><button className="icon" onClick={onClose} title={busy ? 'Close (the export keeps going and downloads when ready)' : 'Close'}>✕</button></div>
-        <p className="muted small">The STS Requirements Traceability Matrix with the QA columns filled: Test Case No., Test Case details, Compliance Level and Remarks. Rows are matched by code (column A) with the test cases' Requirement IDs (Jira keys through their story's BRD code); the BA and SA columns and the rows stay as they are in the template.</p>
+        <div className="panel-head"><h3>RTM</h3><button className="icon" onClick={onClose} title={busy ? 'Close (the export keeps going and downloads when ready)' : 'Close'}>✕</button></div>
+        <p className="muted small">The Requirements Traceability Matrix with the QA columns filled: Test Case No., Test Case details, Compliance Level and Remarks. Rows are matched by code (column A) with the test cases' Requirement IDs (Jira keys through their story's BRD code); the BA and SA columns and the rows stay as they are in the template.</p>
         {err && <div className="error-bar">{err}</div>}
 
         {!plan ? (!err && <p className="muted small">Loading…</p>) : (
@@ -155,7 +155,7 @@ export default function StsRtm({ onClose }: { onClose: () => void }) {
             <div className="editor-btns">
               <button className="btn primary" disabled={busy || !plan.mapped} onClick={generate}>
                 {phase === 'wording' ? <><span className="ts-spin" /> Claude is writing the scenarios… {elapsed}s</>
-                  : phase === 'building' ? <><span className="ts-spin" /> Building the workbook…</> : '⬇ Generate STS RTM'}
+                  : phase === 'building' ? <><span className="ts-spin" /> Building the workbook…</> : '⬇ Generate RTM'}
               </button>
               <button className="btn" onClick={onClose}>{phase === 'done' ? 'Close' : 'Cancel'}</button>
             </div>
@@ -174,7 +174,7 @@ export default function StsRtm({ onClose }: { onClose: () => void }) {
         <p className="muted small">Each RTM as it was downloaded, with the results of that moment.</p>
         {historyErr ? <p className="note">{historyErr}</p>
           : !history ? <p className="muted small">Loading…</p>
-          : !history.length ? <p className="muted small">No exports yet. Every STS RTM you download is kept here.</p>
+          : !history.length ? <p className="muted small">No exports yet. Every RTM you download is kept here.</p>
           : (
             <ul className="export-history">
               {history.map((h) => (

@@ -73,7 +73,7 @@
 .hist-need { flex: none; padding: 0 6px; border-radius: 4px; font-size: 10.5px; font-weight: 700; line-height: 16px; color: var(--warn); background: var(--warn-bg); border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); }
 .hist-row.attn .hist-meta { display: none; }
 @keyframes hist-attn { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--warn) 60%, transparent); } 50% { box-shadow: 0 0 0 5px transparent; } }
-/* automatic runs (e.g. the STS RTM wording): their own icon and tag, read-only chat */
+/* automatic runs (e.g. the RTM wording): their own icon and tag, read-only chat */
 .hist-ico.auto, .hist-row.on .hist-ico.auto { color: var(--info); }
 .hist-auto { display: inline-block; margin-right: 6px; padding: 0 5px; border-radius: 4px; font-size: 10.5px; font-weight: 700; letter-spacing: .02em; line-height: 16px; vertical-align: 1px; color: var(--info); background: var(--info-bg); border: 1px solid color-mix(in srgb, var(--info) 40%, transparent); }
 .hist-codex { color: var(--text); background: color-mix(in srgb, var(--text) 8%, transparent); border-color: color-mix(in srgb, var(--text) 30%, transparent); }

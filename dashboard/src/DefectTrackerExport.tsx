@@ -41,8 +41,8 @@ export default function DefectTrackerExport({ onClose }: { onClose: () => void }
   const setMap = (m: keyof typeof maps, k: string, v: string) => setMaps({ ...maps, [m]: { ...maps[m], [k]: v } });
   const statuses = Object.keys(plan?.defaults.statusMap ?? {});
   const priorities = Object.keys(plan?.defaults.priorityMap ?? {});
-  const sprintPart = chosen.length ? chosen.map((s) => s.replace(/^STS\s+/i, '')).join(', ') : 'All sprints';
-  const defaultName = `AP STS Defect Tracker - ${sprintPart} ${new Date().toISOString().slice(0, 10)}`;
+  const sprintPart = chosen.length ? chosen.map((s) => s.replace(/^[A-Z][A-Z0-9]*\s+(?=Sprint\b)/i, '')).join(', ') : 'All sprints';
+  const defaultName = `Melon QA Defect Tracker - ${sprintPart} ${new Date().toISOString().slice(0, 10)}`;
 
   const generate = async () => {
     if (!plan) return;

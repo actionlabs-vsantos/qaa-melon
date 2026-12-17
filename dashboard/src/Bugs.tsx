@@ -131,7 +131,7 @@ function JiraLink({ bug, onChange }: { bug: Bug; onChange: () => void | Promise<
         </div>
       ) : (
         <form className="jira-form" onSubmit={(e) => { e.preventDefault(); if (text.trim()) save(text); }}>
-          <input list={listId} placeholder="Jira issue key (e.g. STS-123) or paste the issue link…" value={text} disabled={busy}
+          <input list={listId} placeholder="Jira issue key (e.g. PROJ-123) or paste the issue link…" value={text} disabled={busy}
             onChange={(e) => setText(e.target.value)} onFocus={() => loadBoardBugs().then(setOptions)} />
           <datalist id={listId}>
             {options.issues.map((i) => <option key={i.key} value={i.key}>{`${i.summary} (${i.status})`}</option>)}

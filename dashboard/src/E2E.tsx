@@ -5,7 +5,7 @@ import { regBadge, fmtTime, fmtDur } from './RegressionReport';
 import SearchToggle from './SearchToggle';
 import ShotLink from './ShotLink';
 
-// E2E tab: end-to-end scenarios (E2E-001...) across several STS modules. They are not test cases: they never show in the
+// E2E tab: end-to-end scenarios (E2E-001...) across several app modules. They are not test cases: they never show in the
 // Test cases, Bugs / Blocked tabs or the Test Report. Each scenario is one journey made of stages; a run shows every stage
 // as Passed / Failed / Known bug (a check that fails on a bug already in Jira) / Blocked / Skipped, so one failing check
 // does not hide the rest of the journey.
@@ -198,7 +198,7 @@ function ScenarioList({ S, sapi, data, selected, setSelected, onOpen, onChanged 
   );
 }
 
-/** Jira keys (STS-307) and Dev finding keys (DEV-UNDO-TOTALS) named in the Known issues text. */
+/** Jira keys (PROJ-307) and Dev finding keys (DEV-UNDO-TOTALS) named in the Known issues text. */
 const knownKeys = (text: string) => [...new Set(text.match(/\b(?:[A-Z][A-Z0-9]+-\d+|DEV(?:-[A-Z]+)+)\b/g) ?? [])];
 
 /** One stage with its checks (each check: Passed / Failed / Known bug with the Jira key). */

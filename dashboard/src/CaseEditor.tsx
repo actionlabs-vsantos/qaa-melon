@@ -45,7 +45,7 @@ export default function CaseEditor({ id, initial, modules, onSaved, onCancel }: 
 
       <label className="field">
         <div className="field-label">Reason for the change (kept in the case history)</div>
-        <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder={id ? 'e.g. Steps aligned with the automation: the Add button is now "New Stock Type"' : 'e.g. New coverage for STS-61'} />
+        <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder={id ? 'e.g. Steps aligned with the automation: the Add button is now "New Stock Type"' : 'e.g. New coverage for PROJ-61'} />
       </label>
       {err && <div className="error-bar">{err}</div>}
       <div className="editor-btns">

@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS status_override (
 
 // Bugs the tester has already written up as a ticket (a simple "created" mark to keep track).
 db.exec(`CREATE TABLE IF NOT EXISTS bug_filed (test_case_id TEXT PRIMARY KEY, filed_at TEXT NOT NULL)`);
-// The Jira ticket a bug was written up as (issue key, e.g. STS-123). Linking one also marks the bug as filed.
+// The Jira ticket a bug was written up as (issue key, e.g. PROJ-123). Linking one also marks the bug as filed.
 db.exec(`CREATE TABLE IF NOT EXISTS bug_jira (test_case_id TEXT PRIMARY KEY, issue_key TEXT NOT NULL, linked_at TEXT NOT NULL)`);
 
 // ---- Bug & blocked history ----
@@ -128,15 +128,15 @@ db.exec(`CREATE TABLE IF NOT EXISTS sprints (name TEXT PRIMARY KEY, state TEXT N
 const storyColumns = new Set((db.prepare('PRAGMA table_info(user_stories)').all() as { name: string }[]).map((c) => c.name));
 if (!storyColumns.has('sprints')) db.exec(`ALTER TABLE user_stories ADD COLUMN sprints TEXT NOT NULL DEFAULT '[]'`);
 if (!storyColumns.has('board_sprints')) db.exec(`ALTER TABLE user_stories ADD COLUMN board_sprints TEXT`);
-// jira_key = the story's Jira issue (e.g. STS-42) when its code (the BRD code) is not the ticket's: the sprint sync then
+// jira_key = the story's Jira issue (e.g. PROJ-42) when its code (the BRD code) is not the ticket's: the sprint sync then
 // follows that issue instead of looking for "[CODE]" in issue summaries. Empty = not linked.
 if (!storyColumns.has('jira_key')) db.exec(`ALTER TABLE user_stories ADD COLUMN jira_key TEXT NOT NULL DEFAULT ''`);
-// parent_code = the story code a ticket story belongs to: a follow-up Jira ticket of an existing story (e.g. STS-212 of
+// parent_code = the story code a ticket story belongs to: a follow-up Jira ticket of an existing story (e.g. PROJ-212 of
 // TR-003) gets its own row, keyed by the ticket, that shows the parent's code. Its criteria share the parent's AC numbers
 // (next_ac of the parent), so test cases keep linking to "TR-003/AC12". Empty = a story of its own.
 if (!storyColumns.has('parent_code')) db.exec(`ALTER TABLE user_stories ADD COLUMN parent_code TEXT NOT NULL DEFAULT ''`);
-// One story per Jira ticket, keyed by the ticket (STS-40). brd_code = the code(s) in the ticket's title, which several tickets
-// can share (STS-40, STS-42 and STS-43 are all SL-004). aliases = older story codes of this row (SL-007): test cases still
+// One story per Jira ticket, keyed by the ticket (PROJ-40). brd_code = the code(s) in the ticket's title, which several tickets
+// can share (PROJ-40, PROJ-42 and PROJ-43 are all SL-004). aliases = older story codes of this row (SL-007): test cases still
 // using one in their Requirement IDs link to this story (server/story-refs.ts).
 if (!storyColumns.has('brd_code')) db.exec(`ALTER TABLE user_stories ADD COLUMN brd_code TEXT NOT NULL DEFAULT ''`);
 if (!storyColumns.has('aliases')) db.exec(`ALTER TABLE user_stories ADD COLUMN aliases TEXT NOT NULL DEFAULT ''`);

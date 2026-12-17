@@ -6,6 +6,7 @@ import { describeFailure } from './failure-text';
 import { groupsForExport, joinNames } from './groups';
 import { exportSettings, ExportSettings } from './export-settings';
 import { ticketRows } from './test-report';
+import * as project from './project';
 
 // Only the look of the team's workbook (styles, column widths, Test Summary sheet, dropdowns). Its old rows are thrown
 // away: every test case row is written from the dashboard, which is the source of truth.
@@ -67,7 +68,7 @@ function exportFileName(name: string, groupNames: string[]) {
   if (typed) return `${typed}.xlsx`;
   const groups = clean(joinNames(groupNames));
   const date = new Date().toISOString().slice(0, 10);
-  return groups ? `${groups} Test Case ${date}.xlsx` : `AP STS Test Cases - Results ${date}.xlsx`;
+  return groups ? `${groups} Test Case ${date}.xlsx` : `${project.projectName()} Test Cases - Results ${date}.xlsx`;
 }
 
 /** Path of a sheet's XML part in the workbook, e.g. "Test Case" -> "xl/worksheets/sheet2.xml". */

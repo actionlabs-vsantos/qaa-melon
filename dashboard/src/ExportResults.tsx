@@ -10,7 +10,7 @@ import DefectTrackerExport from './DefectTrackerExport';
 
 /**
  * "Export results" button. Hovering it shows six options: Test Case (below), Test Scenario (TestScenarios.tsx),
- * STS RTM (StsRtm.tsx), Test Report (TestReport.tsx), Test Data (TestDataExport.tsx) and Defect Tracker (DefectTrackerExport.tsx).
+ * RTM (StsRtm.tsx), Test Report (TestReport.tsx), Test Data (TestDataExport.tsx) and Defect Tracker (DefectTrackerExport.tsx).
  * Test Case: pick the group(s) to export (none = every test case) and, optionally, the file name.
  * Left empty, the name is "<groups> Test Case" (e.g. "Sprint 1 and Sprint 2 Test Case").
  * Every Test Case export is kept as it was generated; "Previous exports" in the drawer downloads one again.
@@ -38,7 +38,7 @@ export default function ExportResults({ groups, cases }: { groups: CaseGroup[]; 
   const chosen = groups.filter((g) => picked.includes(g.id)); // drops groups deleted since
   const ids = chosen.map((g) => g.id);
   const count = ids.length ? cases.filter((c) => c.group_ids.some((g) => ids.includes(g))).length : cases.length;
-  const defaultName = ids.length ? `${joinNames(chosen.map((g) => g.name))} Test Case ${new Date().toISOString().slice(0, 10)}` : `AP STS Test Cases - Results ${new Date().toISOString().slice(0, 10)}`;
+  const defaultName = ids.length ? `${joinNames(chosen.map((g) => g.name))} Test Case ${new Date().toISOString().slice(0, 10)}` : `Melon QA Test Cases - Results ${new Date().toISOString().slice(0, 10)}`;
   const toggle = (id: number) => setPicked(picked.includes(id) ? picked.filter((p) => p !== id) : [...picked, id]);
 
   return (
@@ -54,7 +54,7 @@ export default function ExportResults({ groups, cases }: { groups: CaseGroup[]; 
             <b>Test Scenario</b><span>Generate scenarios from the groups' user stories</span>
           </button>
           <button role="menuitem" onClick={() => { setMenu(false); setRtm(true); }}>
-            <b>STS RTM</b><span>The traceability matrix with the QA columns filled</span>
+            <b>RTM</b><span>The traceability matrix with the QA columns filled</span>
           </button>
           <button role="menuitem" onClick={() => { setMenu(false); setReport(true); }}>
             <b>Test Report</b><span>The daily test report with its fields filled</span>

@@ -24,7 +24,7 @@ export interface Bug {
   status: string;           // the test case result: Failed, or the corrected one
   overridden: boolean;      // the status was corrected manually
   filed: boolean;           // a ticket has been created for it
-  jiraKey: string | null;   // the Jira ticket it is linked to (e.g. STS-123)
+  jiraKey: string | null;   // the Jira ticket it is linked to (e.g. PROJ-123)
   jiraUrl: string | null;   // browse link to that ticket, when the Jira site is set up
   comment: string;          // the tester's comment on the test case
   body: string;

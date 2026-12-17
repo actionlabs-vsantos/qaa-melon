@@ -237,7 +237,7 @@ test('file explorer stays inside the project', async () => {
   const pkg = await api(t, 'GET', '/file?path=package.json');
   assert.match(pkg.content, /"name"/);
   const project = await api(t, 'GET', '/project');
-  assert.equal(project.name, 'qaa-ap-sts');
+  assert.equal(project.name, 'qaa-melon');
   assert.ok(Array.isArray(project.recent));
 });
 
@@ -379,7 +379,7 @@ test('project knowledge: upload, text copy for office files, listed (not loaded)
 });
 
 test('automatic run: tool-less CLI, kept in the history as read-only, answer and closing note', async () => {
-  const run = await api(t, 'POST', '/auto-runs', { kind: 'sts-rtm', label: 'STS RTM', title: 'STS RTM wording', system: 'Answer with JSON only.', prompt: 'args' });
+  const run = await api(t, 'POST', '/auto-runs', { kind: 'sts-rtm', label: 'RTM', title: 'RTM wording', system: 'Answer with JSON only.', prompt: 'args' });
   const s = await waitUntil(async () => { const r = await api(t, 'GET', `/auto-runs/${run.id}`); return r.done ? r : null; }, 15000, 'auto run done');
   assert.equal(s.ok, true);
   const args = JSON.parse(s.text) as string[];
@@ -389,8 +389,8 @@ test('automatic run: tool-less CLI, kept in the history as read-only, answer and
   assert.ok(!args.includes('--permission-prompt-tool') && !args.includes('--append-system-prompt'));
 
   const meta = (await api(t, 'GET', '/conversations')).find((c: any) => c.id === run.id);
-  assert.deepEqual(meta.auto, { kind: 'sts-rtm', label: 'STS RTM' }, 'history knows it is automatic; the system prompt stays out of the list');
-  assert.equal(meta.title, 'STS RTM wording');
+  assert.deepEqual(meta.auto, { kind: 'sts-rtm', label: 'RTM' }, 'history knows it is automatic; the system prompt stays out of the list');
+  assert.equal(meta.title, 'RTM wording');
   assert.equal((await request(t, 'POST', `/conversations/${run.id}/messages`, { text: 'more' })).status, 409, 'read-only');
   assert.equal((await request(t, 'POST', `/conversations/${run.id}/retry`, {})).status, 409);
   assert.equal((await request(t, 'POST', `/auto-runs/${(await newConv()).id}/note`, { title: 'x' })).status, 400, 'notes only on automatic runs');

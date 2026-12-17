@@ -6,11 +6,12 @@ import { clip } from './ai';
 import { exportSettings } from './export-settings';
 import { newestKnowledgeXlsx } from './knowledge';
 import type { RtmExportInfo } from './rtm-exports';
+import * as project from './project';
 
-// STS Requirements Traceability Matrix (Export results -> STS RTM). The BA's workbook is the template: the newest
+// Requirements Traceability Matrix (Export results -> RTM). The BA's workbook is the template: the newest
 // "...Traceability Matrix" / "RTM" .xlsx in the AI Terminal's Project knowledge. Only the QA columns (Test Case No.,
 // Test Case details, Compliance Level, Remarks) are filled; the BA / SA columns are copied as they are. A row's code
-// (column A) is matched with the cases' Requirement IDs ("SL-005/AC7" counts for SL-005; a Jira key such as STS-40
+// (column A) is matched with the cases' Requirement IDs ("SL-005/AC7" counts for SL-005; a Jira key such as PROJ-40
 // counts for its story's BRD code). The workbook is never revised: no rows are added, and codes that match no row are
 // only listed in the dialog. Column K is grouped by Feature, or worded as test scenarios by
 // a background Claude Code run (the dashboard runs it in the AI Terminal and passes the reply here).
@@ -55,7 +56,7 @@ interface Template { name: string; uploadedAt: string; file: string }
 
 function findTemplate(): Template {
   const t = newestKnowledgeXlsx(RTM_NAME);
-  if (!t) throw new RtmError('No RTM template found. Upload the STS Requirements Traceability Matrix (.xlsx) in AI Terminal → Project knowledge.', 404);
+  if (!t) throw new RtmError('No RTM template found. Upload the Requirements Traceability Matrix (.xlsx) in AI Terminal → Project knowledge.', 404);
   if (t.missing) throw new RtmError(`The RTM template "${t.name}" is listed in Project knowledge but its file is missing. Upload it again.`, 404);
   return { name: t.name, uploadedAt: t.uploadedAt, file: t.file };
 }
@@ -149,7 +150,7 @@ interface Case { id: string; module: string; feature: string; name: string; stat
 interface Requirement { code: string; cases: Case[] }
 
 /**
- * Cases per template row. A Requirement ID that is a row code (column A) counts for that row; a Jira key (STS-40) or
+ * Cases per template row. A Requirement ID that is a row code (column A) counts for that row; a Jira key (PROJ-40) or
  * older story code counts for the row(s) of its story's BRD code. Codes that reach no row are only reported: the BA's
  * workbook is never given new rows.
  */
@@ -232,7 +233,7 @@ function compliance(cases: Case[], bugs: Map<string, string>) {
 
 // ---- API ----
 
-const SYSTEM = `You write the "Test Case details" column of a Requirements Traceability Matrix for "AP Stock Transfer System" (a Flutter web app with PingOne login).
+const SYSTEM = `You write the "Test Case details" column of a Requirements Traceability Matrix for ${project.appLabel()}.
 For each requirement you get its test cases (ID | feature | test case name). Group them into test scenarios: high-level functionality to test, not steps.
 - Usually 2-8 scenarios per requirement; fewer for small ones. Group related cases; keep the order of the case IDs where you can.
 - "title": short, Title Case, like "Edit, Deactivate and Remove User Account" or "Role-Based Access After SSO Login". No IDs or numbering in the title.
@@ -248,7 +249,7 @@ export async function rtmPlan() {
   const order = sheet.data.map((d) => d.code.toUpperCase()).filter((c) => byCode.has(c));
   const desc = new Map(sheet.data.map((d) => [d.code.toUpperCase(), d.description]));
   const text = [
-    'Write the scenario lines for these requirements of the STS Requirements Traceability Matrix.',
+    'Write the scenario lines for these requirements of the Requirements Traceability Matrix.',
     ...order.map((code) => [
       `\n## ${code}${desc.get(code) ? ` - ${clip(desc.get(code)!.replace(/\s+/g, ' '), 300)}` : ''}`,
       ...byCode.get(code)!.map((c) => `${c.id} | ${c.feature || c.module || '-'} | ${clip(c.name, 160)}`),
@@ -306,7 +307,7 @@ export async function buildRtm(body: Row): Promise<{ buffer: Buffer; fileName: s
   sheet.zip.file(sheet.path, sheet.xml);
 
   const raw = String(body?.name ?? '').replace(/\.xlsx$/i, '');
-  const clean = raw.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\.+|\.+$/g, '') || `STS Requirements Traceability Matrix ${today()}`;
+  const clean = raw.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\.+|\.+$/g, '') || `Requirements Traceability Matrix ${today()}`;
   const mapped = sheet.data.filter((d) => byCode.has(d.code.toUpperCase()));
   const info: RtmExportInfo = {
     templateName: tpl.name, mapped: mapped.length, levels, worded: summary.worded > 0,

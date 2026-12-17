@@ -4,6 +4,7 @@ import { sprintLists, boardBugs, JiraIssue } from './jira';
 import { newestKnowledgeXlsx } from './knowledge';
 import { db, NOT_TRASHED } from './db';
 import { sheetPathOf, stylesOf } from './export';
+import * as project from './project';
 
 // Defect Tracker (Export results -> Defect Tracker). The team's "Defect Tracker Template" .xlsx (newest in AI Terminal ->
 // Project knowledge) is the template; its "Defect Tracker" sheet gets one row per Bug ticket of the Jira board, cancelled
@@ -164,7 +165,7 @@ function rowValues(b: Bug, input: DefectTrackerInput, defaults: ReturnType<typeo
   const raw = (k: string) => (sec[k] ?? '').trim();
   const env = plain(raw('environment'));
   // Module: the bug's Epic (e.g. "Settings & Access"), else the screen named in Test Environment.
-  const screen = /^AP Stock Transfer System\s*[-–/]\s*(.+?)\s*(\(|$)/i.exec(env.split('\n')[0])?.[1]?.trim() ?? '';
+  const screen = /^.+?\s+[-–/]\s+(.+?)\s*(\(|$)/i.exec(env.split('\n')[0])?.[1]?.trim() ?? '';
   const module = (/epic/i.test(b.parentType) && b.parentSummary) || screen;
   const host = /([a-z0-9-]+(\.[a-z0-9-]+)+\.[a-z]{2,})/i.exec(raw('environment'))?.[1] ?? '';
   const production = /\bprod(uction)?\b/i.test(env) && !/non-?prod|\b(dev|qa|sit|uat|staging)\b|-dev\b/i.test(env + ' ' + host);
@@ -264,8 +265,8 @@ export async function buildDefectTracker(input: DefectTrackerInput): Promise<{ b
   const wb = await zip.file('xl/workbook.xml')!.async('string');
   zip.file('xl/workbook.xml', /<calcPr[^>]*fullCalcOnLoad/.test(wb) ? wb : wb.replace(/<calcPr\b/, '<calcPr fullCalcOnLoad="1"'));
 
-  const sprintPart = picked.length ? clean(picked.map((s) => s.replace(/^STS\s+/i, '')).join(', ')) : 'All sprints';
+  const sprintPart = picked.length ? clean(picked.map((s) => s.replace(/^[A-Z][A-Z0-9]*\s+(?=Sprint\b)/i, '')).join(', ')) : 'All sprints';
   const typed = clean(String(input.name ?? '').replace(/\.xlsx$/i, ''));
-  const fileName = `${typed || `AP STS Defect Tracker - ${sprintPart} ${new Date().toISOString().slice(0, 10)}`}.xlsx`;
+  const fileName = `${typed || `${project.projectName()} Defect Tracker - ${sprintPart} ${new Date().toISOString().slice(0, 10)}`}.xlsx`;
   return { buffer: await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }), fileName, count: values.length };
 }

@@ -5,7 +5,7 @@ import { fmtTime, fmtDur, regBadge } from './RegressionReport';
 import SearchToggle from './SearchToggle';
 import ShotLink from './ShotLink';
 
-// User Access Management tab: test cases (UAM-001...) that check the roles of the STS app work as intended. They are kept
+// User Access Management tab: test cases (UAM-001...) that check the roles of the app under test work as intended. They are kept
 // apart from the Test cases tab; every edit is kept in the change history. Automation lives in tests/uam (Playwright project
 // "uam"); runs from here are "Access run #n" and never touch the SIT statuses, Bugs / Blocked or the Test Report.
 

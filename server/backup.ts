@@ -34,7 +34,7 @@ const SETTINGS_KEY = 'backup_settings';
 const STATE_KEY = 'backup_state';
 const FILE_RE = /^sts-qa-backup-\d{4}-\d{2}-\d{2}_\d{6}\.zip$/;
 const DEFAULTS: BackupSettings = {
-  localDir: path.join(os.homedir(), 'Documents', 'STS-QA-Backups'), copyDir: '', googleDir: '',
+  localDir: path.join(os.homedir(), 'Documents', 'Melon-QA-Backups'), copyDir: '', googleDir: '',
   include: { database: true, knowledge: true, screenshots: true, exports: true, aiChats: false, passwords: false },
   schedule: 'off', time: '18:00', weekday: 5, keep: 14,
 };
@@ -69,7 +69,7 @@ const isInside = (child: string, parent: string) => {
   return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
 };
 function checkDir(dir: string, label: string) {
-  if (!path.isAbsolute(dir)) throw new BackupError(`${label} must be a full path, e.g. C:\\Users\\you\\Documents\\STS-QA-Backups`);
+  if (!path.isAbsolute(dir)) throw new BackupError(`${label} must be a full path, e.g. C:\\Users\\you\\Documents\\Melon-QA-Backups`);
   if (isInside(path.resolve(dir), REPO_ROOT)) throw new BackupError(`${label} must be outside the project folder (${REPO_ROOT})`);
 }
 
@@ -79,7 +79,7 @@ export function saveBackupSettings(patch: Partial<BackupSettings>): BackupSettin
   if (patch.localDir !== undefined) { const d = String(patch.localDir).trim(); checkDir(d, 'The local folder'); next.localDir = d; }
   if (patch.copyDir !== undefined) { const d = String(patch.copyDir).trim(); if (d) checkDir(d, 'The copy folder'); next.copyDir = d; }
   if (patch.googleDir !== undefined) {
-    // "use" = the STS-QA-Backups folder in the My Drive found on this laptop; '' = stop the Google Drive copy.
+    // "use" = the Melon-QA-Backups folder in the My Drive found on this laptop; '' = stop the Google Drive copy.
     const d = String(patch.googleDir).trim() === 'use' ? (findMyDrive() && path.join(findMyDrive(), GOOGLE_FOLDER)) : String(patch.googleDir).trim();
     if (String(patch.googleDir).trim() === 'use' && !d) throw new BackupError('Google Drive for Desktop was not found. Install it and sign in first.');
     if (d) checkDir(d, 'The Google Drive folder');
@@ -200,10 +200,10 @@ async function writeZip(file: string, entries: Entry[]) {
   }
 }
 
-const RESTORE = `STS QA dashboard backup
-=======================
+const RESTORE = `Melon QA dashboard backup
+=========================
 
-This zip has the same layout as the project folder (D:\\automation\\qaa-ap-sts or wherever it lives).
+This zip has the same layout as the project folder (D:\\automation\\qaa-melon or wherever it lives).
 
 To restore:
 1. Stop the dashboard (QA API, AI Terminal and supervisor) so nothing writes to data/ while you copy.

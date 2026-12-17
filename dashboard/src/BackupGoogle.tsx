@@ -3,7 +3,7 @@ import { api, BackupStatus } from './api';
 
 /**
  * Settings → Backup → Google Drive through Google Drive for Desktop: install + sign in to Google's app once, then one click
- * here. Backups are saved into My Drive\STS-QA-Backups and Google's app uploads them.
+ * here. Backups are saved into My Drive\Melon-QA-Backups and Google's app uploads them.
  */
 export default function BackupGoogle({ st, onStatus, onMsg }: {
   st: BackupStatus; onStatus: (s: BackupStatus) => void; onMsg: (m: { ok: boolean; text: string } | null) => void;

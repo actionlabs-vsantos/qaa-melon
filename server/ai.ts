@@ -5,6 +5,7 @@ import { envValue, readEnvFile, setEnv, writeEnvFile } from './env';
 import { describeFailure } from './failure-text';
 import { timeline } from './history';
 import { ARTIFACTS_DIR } from './runner';
+import * as project from './project';
 
 type Row = Record<string, any>;
 
@@ -84,7 +85,7 @@ export async function testAiConnection() {
 
 // ---- bug / blocked reasoning ----
 
-const SYSTEM = `You are a senior QA analyst helping a tester triage automated Playwright results for "AP Stock Transfer System", a Flutter-web application (dev environment, PingOne login).
+const SYSTEM = `You are a senior QA analyst helping a tester triage automated Playwright results for ${project.appLabel()}.
 Decide whether a failing / blocked test case is a REAL PRODUCT BUG or BLOCKED (the test could not validly run or conclude).
 
 Guidance:

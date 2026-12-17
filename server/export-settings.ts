@@ -4,7 +4,7 @@ import { db } from './db';
 export interface ExportSettings {
   executedBy: string;          // "Executed By" column; empty = "Automated (Playwright)" when the footprint is on, else blank
   automationFootprint: boolean; // add run numbers, "Blocked:" prefixes and the case's own notes to Notes/Comments
-  rtmRemarks: boolean;          // STS RTM: fill the QA Remarks column (pass counts, failed / blocked cases); off = left empty
+  rtmRemarks: boolean;          // RTM: fill the QA Remarks column (pass counts, failed / blocked cases); off = left empty
 }
 
 const KEY = 'export_settings';

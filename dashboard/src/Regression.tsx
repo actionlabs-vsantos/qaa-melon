@@ -266,7 +266,7 @@ function RegressionCaseDrawer({ tc, id, busy, onRun, onChanged, onClose }: {
           <div className="field">
             <div className="field-label">Jira ticket</div>
             <div className="jira-form">
-              <input value={jira} onChange={(e) => setJira(e.target.value)} placeholder="STS-123 or the issue link" />
+              <input value={jira} onChange={(e) => setJira(e.target.value)} placeholder="PROJ-123 or the issue link" />
               <button className="btn small-btn" disabled={jira.trim() === (tc!.jira_key ?? '')} onClick={() => act(() => api.setRegressionJira(id, jira), jira.trim() ? 'Jira ticket linked.' : 'Jira link removed.')}>{jira.trim() ? 'Link' : 'Unlink'}</button>
             </div>
           </div>

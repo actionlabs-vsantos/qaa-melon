@@ -116,7 +116,7 @@ export interface DailyReport {
 export interface UserStorySummary {
   code: string; title: string; written: boolean; status: string | null; updatedAt: string | null; modules: string[];
   total: number; passed: number; failed: number; blocked: number; notRun: number; acTotal: number; acCovered: number; sprints: SprintEntry[]; jiraKey?: string;
-  /** Set on a ticket story (e.g. STS-212): the story whose AC numbers it continues (STS-28). */
+  /** Set on a ticket story (e.g. PROJ-212): the story whose AC numbers it continues (PROJ-28). */
   parentCode?: string;
   /** The code(s) in the Jira ticket's title (SL-004; several tickets can share one), and older story codes of this row (SL-007). */
   brdCode?: string; aliases?: string;
@@ -227,7 +227,7 @@ export interface RtmSummary { worded: number; featureLines: number; dropped: num
 async function rtmExport(b: { name: string; wording: string }) {
   const res = await fetch('/api/rtm/export', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? res.statusText);
-  const name = decodeURIComponent(res.headers.get('content-disposition')?.match(/filename\*=UTF-8''([^;]+)/)?.[1] ?? 'STS Requirements Traceability Matrix.xlsx');
+  const name = decodeURIComponent(res.headers.get('content-disposition')?.match(/filename\*=UTF-8''([^;]+)/)?.[1] ?? 'Requirements Traceability Matrix.xlsx');
   const summary = JSON.parse(decodeURIComponent(res.headers.get('x-rtm-summary') ?? '%7B%7D')) as RtmSummary;
   return { blob: await res.blob(), name, summary };
 }

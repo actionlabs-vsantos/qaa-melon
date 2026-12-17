@@ -2,6 +2,7 @@ import { BUCKETS, Bucket, Counts, Snapshot, SnapCase } from './test-report-store
 import { workbook } from './test-report';
 import { sanity } from './sanity';
 import { exportSettings } from './export-settings';
+import * as project from './project';
 
 // Sanity Test Report: the team's Test Report template filled from the Sanity tab instead of the test cases. One row per
 // SAN scenario ("Module"), one test case per stage, with the latest run of each scenario. It is a one-off document: nothing
@@ -60,7 +61,7 @@ export async function buildSanityReport(opts: { date?: string; name?: string; en
     firstRun: times[0], lastRun: times[times.length - 1], reporter,
     defects: [], allDefects: [], defectTotals: { total: 0, open: 0 },
     info: {
-      projectName: 'AP Stock Transfer System', testLead: reporter, phase: 'Sanity Testing (live server)', status,
+      projectName: project.projectName(), testLead: reporter, phase: 'Sanity Testing (live server)', status,
       plannedStart: '', plannedEnd: '', actualStart: times[0], actualEnd: status === 'Completed' ? times[times.length - 1] : '',
     },
     summary,
@@ -71,6 +72,6 @@ export async function buildSanityReport(opts: { date?: string; name?: string; en
     }],
     name: '',
   };
-  const fileName = `${(opts.name || `AP STS Sanity Test Report ${reportDate}`).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\.xlsx$/i, '').trim()}.xlsx`;
+  const fileName = `${(opts.name || `${project.projectName()} Sanity Test Report ${reportDate}`).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\.xlsx$/i, '').trim()}.xlsx`;
   return { buffer: await workbook([snap]), fileName, scenarios: scenarios.length, checks: n, passed };
 }

@@ -5,6 +5,7 @@ import type { Suite } from './suite';
 import { describeFailure } from './failure-text';
 import { exportSettings } from './export-settings';
 import { LAYOUT, MIN_ROWS, esc, rowXml, sheetPathOf, stylesOf, writeSummary } from './export';
+import * as project from './project';
 
 // E2E / Sanity tab → Export: the suite's scenarios as a test case document, in the team's Test Case workbook layout (same
 // look, Test Summary counts and dropdowns). Every stage of a scenario is one test case row (E2E-004-01, E2E-004-02, ...) written from
@@ -99,7 +100,7 @@ function scenarioRow(s: Row, footprint: boolean, executedBy: string): Record<str
 function fileName(name: string, label: string) {
   const clean = (x: string) => x.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\.+|\.+$/g, '');
   const typed = clean(name.replace(/\.xlsx$/i, ''));
-  return `${typed || `AP STS ${label} Test Cases ${new Date().toISOString().slice(0, 10)}`}.xlsx`;
+  return `${typed || `${project.projectName()} ${label} Test Cases ${new Date().toISOString().slice(0, 10)}`}.xlsx`;
 }
 
 /** The suite's test case document: every scenario (or only ids), one row per stage, with the latest run. */

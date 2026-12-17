@@ -6,9 +6,9 @@ import { StoryError } from './stories';
 // be labelled with the sprint it was made in. Each story keeps a sprint trail, e.g. Sprint 1 -> Sprint 2 (carried over),
 // set by hand or followed from the board: a sync only adds the board sprints a story was not on at the previous sync, so
 // a story the tester keeps in Sprint 1 is not moved because its Jira issue still sits on Sprint 2 (the baseline).
-// A story is matched to the board by its Jira key when it has one (e.g. SL-008 → STS-42), otherwise by its code in square
+// A story is matched to the board by its Jira key when it has one (e.g. SL-008 → PROJ-42), otherwise by its code in square
 // brackets in the issue summary, e.g. "[TR-001] Stock Subscriptions". An issue linked by key to a story is not also matched
-// by its bracket code (STS-42 is titled "[SL-004] …", which in the dashboard is a different story).
+// by its bracket code (PROJ-42 is titled "[SL-004] …", which in the dashboard is a different story).
 
 type Row = Record<string, any>;
 export interface SprintEntry { sprint: string; carried: boolean; from?: string; at: string; by: 'board' | 'hand' }
@@ -41,7 +41,7 @@ export function sprintLabeller() {
 
 /** A sprint trail typed by hand: [{ sprint, carried? }] or names. Entries that did not change keep their time and origin. */
 export function cleanTrail(input: unknown, old: SprintEntry[], at: string): SprintEntry[] {
-  if (!Array.isArray(input)) throw new StoryError(400, 'sprints must be a list like [{ "sprint": "STS Sprint 1" }, { "sprint": "STS Sprint 2", "carried": true }]');
+  if (!Array.isArray(input)) throw new StoryError(400, 'sprints must be a list like [{ "sprint": "Sprint 1" }, { "sprint": "Sprint 2", "carried": true }]');
   const out: SprintEntry[] = [];
   for (const item of input as Row[]) {
     const sprint = String(typeof item === 'string' ? item : item?.sprint ?? '').trim();

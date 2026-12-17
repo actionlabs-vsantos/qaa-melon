@@ -7,7 +7,7 @@ const PARTS: { key: Exclude<BackupPart, 'passwords'>; label: string; hint: strin
   { key: 'database', label: 'QA database', hint: 'Test cases and their change history, runs, bugs, blocked, bug & blocked history, user stories, test data, QA updates, settings' },
   { key: 'knowledge', label: 'Project knowledge', hint: 'Documents uploaded in the AI Terminal (BRD, RTM, templates)' },
   { key: 'screenshots', label: 'Run screenshots', hint: 'Evidence of failed / blocked cases in Run history and Bugs' },
-  { key: 'exports', label: 'Export history', hint: 'Kept Test Case and STS RTM workbooks' },
+  { key: 'exports', label: 'Export history', hint: 'Kept Test Case and RTM workbooks' },
   { key: 'aiChats', label: 'AI Terminal chats', hint: 'Conversations and the files attached to them' },
 ];
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -101,7 +101,7 @@ export default function BackupSettingsPanel() {
 
       <div className="bug-field">
         <div className="field-label">Local folder</div>
-        <FolderField value={s.localDir} placeholder="C:\Users\you\Documents\STS-QA-Backups" onSave={(v) => save({ localDir: v })} />
+        <FolderField value={s.localDir} placeholder="C:\Users\you\Documents\Melon-QA-Backups" onSave={(v) => save({ localDir: v })} />
         <p className="muted small">Every backup is saved here. Best on another drive than the project (C: here, the project is on D:), or a USB drive. Created if missing.</p>
       </div>
 
@@ -113,7 +113,7 @@ export default function BackupSettingsPanel() {
 
       <div className="bug-field">
         <div className="field-label">Extra copy folder (optional)</div>
-        <FolderField value={s.copyDir} placeholder="e.g. E:\STS-QA-Backups on a USB drive — empty = no copy" onSave={(v) => save({ copyDir: v }, v.trim() ? 'Saved. The next backup is copied there too.' : 'Saved. No extra copy.')} />
+        <FolderField value={s.copyDir} placeholder="e.g. E:\Melon-QA-Backups on a USB drive — empty = no copy" onSave={(v) => save({ copyDir: v }, v.trim() ? 'Saved. The next backup is copied there too.' : 'Saved. No extra copy.')} />
         <p className="muted small">A second copy of each backup, e.g. on a USB or network drive.</p>
       </div>
 

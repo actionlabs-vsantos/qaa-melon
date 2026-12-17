@@ -4,8 +4,8 @@ import { acsOf, aliasOf, codesOf, forgetStoryNames, latestCases, parseRefs } fro
 import { cleanTrail, sprintLabeller, trailOf, trailText } from './sprints';
 
 // User stories the tester writes down here instead of reading them from Jira: the story, numbered acceptance criteria,
-// scope and notes. There is one story per Jira ticket, keyed by the ticket (STS-40); brd_code holds the code in the ticket's
-// title. Test cases link to a story (and to single criteria) through their Requirement IDs, e.g. "STS-40/AC3" or an older
+// scope and notes. There is one story per Jira ticket, keyed by the ticket (PROJ-40); brd_code holds the code in the ticket's
+// title. Test cases link to a story (and to single criteria) through their Requirement IDs, e.g. "PROJ-40/AC3" or an older
 // code of the story ("SL-007/AC3").
 // Reference material only: the AI Terminal looks a story up when asked (ai-terminal/tools/user-story.cjs).
 
@@ -38,7 +38,7 @@ function caseRows(base: string, tickets: Row[]) {
   return (requirementIds: unknown) => {
     const acs = acsOf(requirementIds, base);
     const rows = new Set(acs.map((n) => owner.get(n) ?? base));
-    // A case that names the ticket itself ("STS-212") belongs to that ticket.
+    // A case that names the ticket itself ("PROJ-212") belongs to that ticket.
     for (const r of parseRefs(requirementIds)) if (r.ac === null && tickets.some((t) => t.code === r.code)) rows.add(r.code);
     if (!rows.size) rows.add(base);
     return rows;
@@ -100,7 +100,7 @@ export function getStory(rawCode: string) {
   const storyKeys = [code, ...String(row?.aliases ?? '').split(',').map((a) => a.trim()).filter(Boolean)];
   return {
     code, parentCode, title: titleOf(code), written: !!row,
-    // The ticket stories of this story (or the other ones of its parent), e.g. STS-212 of TR-003.
+    // The ticket stories of this story (or the other ones of its parent), e.g. PROJ-212 of TR-003.
     tickets: tickets.filter((t) => t.code !== code).map((t) => ({ code: t.code as string, jiraKey: t.jira_key as string, title: titleOf(t.code) })),
     story: row?.story ?? '', in_scope: row?.in_scope ?? '', out_scope: row?.out_scope ?? '', notes: row?.notes ?? '', source: row?.source ?? '',
     status: row?.status ?? 'Draft', createdAt: row?.created_at ?? null, updatedAt: row?.updated_at ?? null, sprints: trailOf(row), jira_key: row?.jira_key ?? '',
@@ -124,7 +124,7 @@ const cleanCode = (raw: string) => {
   if (!code || code.length > 40 || /[,;/\n]/.test(code)) throw new StoryError(400, 'Story code must be a short ID like SL-007 (no commas or slashes)');
   return /^[A-Z][A-Z0-9]*-\d+$/i.test(code) ? code.toUpperCase() : code;
 };
-/** The story's current key: an older code (SL-007) finds its row (STS-40). */
+/** The story's current key: an older code (SL-007) finds its row (PROJ-40). */
 const resolveCode = (raw: string) => { const code = cleanCode(raw); return rowOf(code) ? code : aliasOf(code) ?? code; };
 
 /**
@@ -149,7 +149,7 @@ export function deleteStory(rawCode: string, reason: string) {
 }
 
 /**
- * Move a written story to a new key, e.g. its Jira ticket: SL-007 -> STS-40. The text, criteria, sprints and history stay with
+ * Move a written story to a new key, e.g. its Jira ticket: SL-007 -> PROJ-40. The text, criteria, sprints and history stay with
  * it and the old code becomes an alias, so test cases linked to "SL-007/AC3" need no change.
  */
 export function renameStory(rawCode: string, rawTo: string, reason: string) {
@@ -208,7 +208,7 @@ export function saveStory(rawCode: string, body: Row, create = false) {
     let next = String(f[k]).replace(/\r\n/g, '\n').trim();
     if (k === 'jira_key') {
       next = next.toUpperCase();
-      if (next && !/^[A-Z][A-Z0-9]*-\d+$/.test(next)) throw new StoryError(400, 'Jira key must be an issue key like STS-42 (or empty)');
+      if (next && !/^[A-Z][A-Z0-9]*-\d+$/.test(next)) throw new StoryError(400, 'Jira key must be an issue key like PROJ-42 (or empty)');
     }
     if (k === 'brd_code') next = codeList(next);
     if (k === 'aliases') {
@@ -266,7 +266,7 @@ export function saveStory(rawCode: string, body: Row, create = false) {
     criteria = out;
   }
 
-  // The sprint trail, e.g. [{ sprint: 'STS Sprint 1' }, { sprint: 'STS Sprint 2', carried: true }] (see server/sprints.ts).
+  // The sprint trail, e.g. [{ sprint: 'Sprint 1' }, { sprint: 'Sprint 2', carried: true }] (see server/sprints.ts).
   let sprints = trailOf(row);
   if (f.sprints !== undefined) {
     const next = cleanTrail(f.sprints, sprints, at);

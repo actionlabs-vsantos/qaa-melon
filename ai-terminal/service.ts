@@ -397,7 +397,7 @@ route('POST', '/conversations/:id/stop', (_r, _u, _b, [id]) => sessions.get(conv
 route('POST', '/conversations/:id/tasks/:task/stop', (_r, _u, _b, [id, task]) => sessions.get(conversation(id)).stopTask(decodeURIComponent(task)));
 route('POST', '/conversations/:id/retry', (_r, _u, _b, [id]) => { sessions.get(chatConversation(id)).retry(); return { ok: true }; });
 
-// Automatic runs (e.g. Export results -> STS RTM wording): the dashboard sends one prompt; Claude answers without tools, and
+// Automatic runs (e.g. Export results -> RTM wording): the dashboard sends one prompt; Claude answers without tools, and
 // the conversation is kept in the history (own icon, read-only). The dashboard polls for the answer, then posts a closing note.
 const autoConversation = (id: string) => {
   const c = conversation(id);

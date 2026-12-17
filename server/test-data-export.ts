@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import JSZip from 'jszip';
 import { listTestData } from './test-data';
 import { newestKnowledgeXlsx } from './knowledge';
+import * as project from './project';
 
 // Test Data Document (Export results -> Test Data). The team's "Test Data Document" .xlsx (newest in AI Terminal -> Project
 // knowledge) is the template: one row per item of the dashboard's Test data tab (Unique ID, Description, Responsibility,
@@ -86,7 +87,7 @@ export async function buildTestData(body: TestDataExportInput): Promise<{ buffer
     if (!row) return;
     rows.set(n, row.replace(new RegExp(`<c r="${col}${n}"([^>]*?)(?:\\s+t="s")?(?:/>|>[\\s\\S]*?</c>)`), (_m, attrs) => cellXml(col, n, { s: /\ss="(\d+)"/.exec(attrs)?.[1], v: text })));
   };
-  const projectName = (info.projectName ?? '').trim() || 'AP Stock Transfer System';
+  const projectName = (info.projectName ?? '').trim() || project.projectName();
   setCell(1, 'A', `${projectName} TEST DATA`);
   setCell(3, 'A', projectName); setCell(3, 'D', (info.projectDescription ?? '').trim());
   setCell(5, 'A', (info.preparedBy ?? '').trim()); setCell(5, 'D', (info.reviewedBy ?? '').trim());
@@ -110,6 +111,6 @@ export async function buildTestData(body: TestDataExportInput): Promise<{ buffer
   zip.file(sheetPath, xml);
 
   const raw = clean(String(body.name ?? '').replace(/\.xlsx$/i, ''));
-  const fileName = `${raw || `${clean(projectName) || 'AP STS'} Test Data ${day()}`}.xlsx`;
+  const fileName = `${raw || `${clean(projectName) || project.PLATFORM_NAME} Test Data ${day()}`}.xlsx`;
   return { buffer: await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }), fileName };
 }

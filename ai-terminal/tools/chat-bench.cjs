@@ -38,8 +38,8 @@ function fakeService({ n, svc }) {
       const turn = [
         { kind: 'user', text: `Question ${i}: why does TC-${100 + i} fail on the Stockholders screen? The run log says the locator timed out after 30s and the list was still loading. Please check the page object and suggest a fix.` },
         { kind: 'assistant', text: `I checked **TC-${100 + i}** and the stockholder list.\n\nThe list loads slowly in Dev, so the locator times out before the rows render. Steps:\n\n1. Wait for the list request to finish\n2. Then read the first row\n3. Assert the \`name\` column\n\n\`\`\`ts\n${lines(10, 'step')}\n\`\`\`\n\nSee [the README](https://example.test/readme) for the slow-list quirk.` },
-        { kind: 'tool', toolUseId: `tu${i}a`, name: 'Read', input: { file_path: 'D:/automation/qaa-ap-sts/tests/pages/StockholderPage.ts' }, status: 'done', result: 'file contents …' },
-        { kind: 'tool', toolUseId: `tu${i}b`, name: 'Edit', input: { file_path: 'D:/automation/qaa-ap-sts/tests/pages/StockholderPage.ts', old_string: lines(15, 'old'), new_string: lines(15, 'new') }, status: 'done', result: 'ok' },
+        { kind: 'tool', toolUseId: `tu${i}a`, name: 'Read', input: { file_path: 'D:/automation/qaa-melon/tests/pages/StockholderPage.ts' }, status: 'done', result: 'file contents …' },
+        { kind: 'tool', toolUseId: `tu${i}b`, name: 'Edit', input: { file_path: 'D:/automation/qaa-melon/tests/pages/StockholderPage.ts', old_string: lines(15, 'old'), new_string: lines(15, 'new') }, status: 'done', result: 'ok' },
         { kind: 'tool', toolUseId: `tu${i}c`, name: 'Bash', input: { command: `npx playwright test tests/stockholders.spec.ts -g TC-${100 + i}`, description: 'Run the spec' }, status: 'done', result: '1 passed (12.3s)\n'.repeat(20) },
         { kind: 'assistant', text: `Fixed. Summary:\n\n| File | Change |\n|---|---|\n| StockholderPage.ts | wait for list |\n| stockholders.spec.ts | none |\n\nThe test passes now.` },
         { kind: 'result', ok: true, durationMs: 42000, costUsd: 0.05, turns: 6 },
@@ -81,7 +81,7 @@ function fakeService({ n, svc }) {
     if (p === '/setup/codex/status') return json({ cli, config });
     if (p === '/models') return json({ models: [] });
     if (p === '/runtime') return json({ supervisor: null, services: [], activeAutomationRunId: null, activeClaudeSessions: 0, autoRestart: false });
-    if (p === '/project') return json({ name: 'bench', root: 'D:/automation/qaa-ap-sts', git: { isRepo: false, root: null, branch: null, changes: [] }, recent: [] });
+    if (p === '/project') return json({ name: 'bench', root: 'D:/automation/qaa-melon', git: { isRepo: false, root: null, branch: null, changes: [] }, recent: [] });
     if (p === '/context/docs') return json({ docs: [], allowed: [], maxBytes: 0 });
     return json({});
   };

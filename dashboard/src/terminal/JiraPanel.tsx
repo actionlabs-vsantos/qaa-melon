@@ -19,7 +19,7 @@ async function importIssue(i: JiraIssue, existing: UserStory | null) {
   };
   if (p.story) fields.story = p.story;
   for (const k of ['in_scope', 'out_scope', 'notes'] as const) if (p[k]) fields[k] = p[k];
-  // A story linked to the issue by its Jira key (e.g. SL-008 → STS-42) is updated under its own code.
+  // A story linked to the issue by its Jira key (e.g. SL-008 → PROJ-42) is updated under its own code.
   return api.saveUserStory(existing?.code ?? i.key, fields, existing ? `Updated from Jira ${i.key}` : `Imported from Jira ${i.key}`, !existing);
 }
 

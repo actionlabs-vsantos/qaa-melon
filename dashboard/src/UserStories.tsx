@@ -4,6 +4,8 @@ import { parseStoryText } from './storyParse';
 import { usePersisted } from './usePersisted';
 import { statusLabel } from './status';
 
+const JIRA_PROJECT_KEY = String(import.meta.env.VITE_JIRA_PROJECT_KEY ?? '').trim().replace(/[^A-Za-z0-9_]/g, '');
+
 const fmtTime = (iso?: string | null) => (iso ? new Date(iso).toLocaleString() : '—');
 const rows = (s: string, min = 2) => Math.min(14, Math.max(min, s.split('\n').length + 1));
 const STATUS_CLS: Record<string, string> = { Draft: '', Confirmed: ' s-passed', Changed: ' s-blocked', Dropped: ' s-failed' };
@@ -73,7 +75,8 @@ function Editor({ story, code: fixedCode, statuses, sprintNames, onSaved, onCanc
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const isNew = !story?.written;
-  const isTicket = /^STS-\d+$/i.test(code.trim());
+  // A code that is a ticket of the Jira project (VITE_JIRA_PROJECT_KEY in .env, e.g. PROJ -> PROJ-42) is its own Jira key.
+  const isTicket = !!JIRA_PROJECT_KEY && new RegExp(`^${JIRA_PROJECT_KEY}-\\d+$`, 'i').test(code.trim());
 
   const fill = () => {
     const p = parseStoryText(paste);
@@ -113,14 +116,14 @@ function Editor({ story, code: fixedCode, statuses, sprintNames, onSaved, onCanc
       <details className="us-paste" open={isNew && !f.story && !f.criteria.length}>
         <summary>📋 Paste to fill</summary>
         <p className="muted small">Paste the story from Jira, an email or the BRD. Headings such as <i>Acceptance criteria</i>, <i>In scope</i>, <i>Out of scope</i> and <i>Notes</i>, numbered or bulleted criteria and Given / When / Then blocks are recognised. This runs only in your browser.</p>
-        <textarea rows={6} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder={'SL-007 - Approve stock transfer\nAs an approver, I want …\n\nAcceptance criteria:\n1. …\n2. …\n\nOut of scope: …'} />
+        <textarea rows={6} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder={'SL-007 - Approve a request\nAs an approver, I want …\n\nAcceptance criteria:\n1. …\n2. …\n\nOut of scope: …'} />
         <div className="bug-btns"><button className="btn" disabled={!paste.trim()} onClick={fill}>Fill the fields</button>{filled && <span className="small muted">{filled}</span>}</div>
       </details>
 
       <div className="us-row">
         <label className="field">
           <div className="field-label">Jira ticket *</div>
-          <input value={code} disabled={!!fixedCode} onChange={(e) => setCode(e.target.value)} placeholder="e.g. STS-42" />
+          <input value={code} disabled={!!fixedCode} onChange={(e) => setCode(e.target.value)} placeholder="e.g. PROJ-42" />
         </label>
         <label className="field" title="The code in the ticket's title, e.g. SL-004 for &quot;[SL-004] Final Transaction Approval&quot;. Several tickets can share a code; separate several codes with commas.">
           <div className="field-label">BRD code</div>
@@ -129,12 +132,12 @@ function Editor({ story, code: fixedCode, statuses, sprintNames, onSaved, onCanc
         {!isTicket && (
           <label className="field" title="The Jira issue of this story when it is not keyed by its ticket. The sprint sync then follows this issue.">
             <div className="field-label">Jira key</div>
-            <input value={f.jira_key} onChange={(e) => setF({ ...f, jira_key: e.target.value })} placeholder="e.g. STS-42" />
+            <input value={f.jira_key} onChange={(e) => setF({ ...f, jira_key: e.target.value })} placeholder="e.g. PROJ-42" />
           </label>
         )}
-        <label className="field" title="Only for a ticket that continues another story's AC numbers, e.g. STS-212 is part of STS-28. Leave empty for a story with its own criteria.">
+        <label className="field" title="Only for a ticket that continues another story's AC numbers, e.g. PROJ-212 is part of PROJ-28. Leave empty for a story with its own criteria.">
           <div className="field-label">Part of story</div>
-          <input value={f.parent_code} onChange={(e) => setF({ ...f, parent_code: e.target.value })} placeholder="e.g. STS-28" />
+          <input value={f.parent_code} onChange={(e) => setF({ ...f, parent_code: e.target.value })} placeholder="e.g. PROJ-28" />
         </label>
         <label className="field">
           <div className="field-label">Status</div>
@@ -185,7 +188,7 @@ function Editor({ story, code: fixedCode, statuses, sprintNames, onSaved, onCanc
       <label className="field"><div className="field-label">Notes / open questions</div>
         <textarea rows={rows(f.notes)} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} placeholder="e.g. Confirmed with the BA on Oct 10: max 3 signatories" /></label>
       <label className="field"><div className="field-label">Source</div>
-        <input value={f.source} onChange={(e) => setF({ ...f, source: e.target.value })} placeholder="e.g. Jira STS-61, BRD v1.2 §4.3, email from the BA" /></label>
+        <input value={f.source} onChange={(e) => setF({ ...f, source: e.target.value })} placeholder="e.g. Jira PROJ-61, BRD v1.2 §4.3, email from the BA" /></label>
       <label className="field"><div className="field-label">Reason for the change (kept in the story history)</div>
         <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder={isNew ? 'e.g. Written from the sprint 4 refinement' : 'e.g. AC2 reworded after BA feedback'} /></label>
       {err && <div className="error-bar">{err}</div>}
@@ -376,8 +379,8 @@ export default function UserStoriesPage({ refreshKey, onOpenCase }: { refreshKey
     <>
       <p className="note small">
         Write down the user stories you test against: the story, its acceptance criteria and what is in or out of scope.
-        Each Jira ticket has its own story. Test cases link to it through their Requirement IDs (<span className="mono">STS-40</span> or <span className="mono">STS-40/AC3</span>); older codes such as <span className="mono">SL-007/AC3</span> still work.
-        The AI Terminal does not read these on every message. Ask it when you need it, e.g. <i>"check STS-40 against its test cases"</i> or <i>"write test cases for STS-173"</i>.
+        Each Jira ticket has its own story. Test cases link to it through their Requirement IDs (<span className="mono">PROJ-40</span> or <span className="mono">PROJ-40/AC3</span>); older codes such as <span className="mono">SL-007/AC3</span> still work.
+        The AI Terminal does not read these on every message. Ask it when you need it, e.g. <i>"check PROJ-40 against its test cases"</i> or <i>"write test cases for PROJ-173"</i>.
       </p>
       <div className="filters">
         <input placeholder="Search user stories…" value={q} onChange={(e) => setQ(e.target.value)} />

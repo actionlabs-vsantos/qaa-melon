@@ -5,7 +5,7 @@ import path from 'node:path';
 // there; it shows My Drive as a drive letter (G:\My Drive by default) and uploads whatever is saved in it. The dashboard
 // only saves the backup zip into a folder there, so it never needs a Google sign-in, app registration or token of its own.
 
-export const GOOGLE_FOLDER = 'STS-QA-Backups';
+export const GOOGLE_FOLDER = 'Melon-QA-Backups';
 
 /** The "My Drive" folder of Google Drive for Desktop, or '' when it is not there (not installed, not signed in, not running). */
 export function findMyDrive() {

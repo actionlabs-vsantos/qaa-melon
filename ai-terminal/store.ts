@@ -15,7 +15,7 @@ export type Item =
 
 export interface ChangedFile { path: string; action: 'edited' | 'created' | 'written' | 'deleted'; at: string; count: number }
 
-// An automatic run started by the dashboard (e.g. the STS RTM wording): one prompt, no tools, read-only in the chat.
+// An automatic run started by the dashboard (e.g. the RTM wording): one prompt, no tools, read-only in the chat.
 // tools 'autofix' = the auto-review of a failed run: tools under the auto-fix policy (ai-terminal/auto-fix-policy.ts);
 // edits = it may also change files under tests/ (auto-fix on), else it only reviews.
 export interface AutoRun { kind: string; label: string; system: string; tools?: 'autofix'; edits?: boolean; runId?: number }

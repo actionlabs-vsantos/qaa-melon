@@ -72,7 +72,7 @@ export default defineConfig({
       name: 'sanity-prod',
       testMatch: /[\\/]sanity[\\/].*\.spec\.ts$/,
       timeout: 10 * 60_000,
-      use: { ...devices['Desktop Chrome'], baseURL: process.env.PROD_BASE_URL || 'https://sts.aboitizpower.com', storageState: undefined },
+      use: { ...devices['Desktop Chrome'], baseURL: process.env.PROD_BASE_URL, storageState: undefined },
     },
   ],
 });

@@ -183,7 +183,7 @@ app.get('/api/test-scenarios/:id/export', async (req, res) => {
   }
 });
 
-// STS Requirements Traceability Matrix (Export results -> STS RTM): the BA's template from Project knowledge with the QA
+// Requirements Traceability Matrix (Export results -> RTM): the BA's template from Project knowledge with the QA
 // columns filled. plan = what will be filled + the prompt for the optional Claude Code wording run (done by the dashboard).
 app.get('/api/rtm/plan', async (_req, res) => {
   try { res.json(await rtmPlan()); } catch (e) { res.status(e instanceof RtmError ? e.status : 500).json({ error: (e as Error).message }); }
@@ -365,13 +365,13 @@ app.put('/api/bugs/:id/filed', (req, res) => {
   res.json({ ok: true });
 });
 
-// Link a bug to its Jira ticket. key: an issue key or any issue link (".../browse/STS-12", "...?selectedIssue=STS-12");
+// Link a bug to its Jira ticket. key: an issue key or any issue link (".../browse/PROJ-12", "...?selectedIssue=PROJ-12");
 // empty removes the link. Linking also marks the bug as filed.
 app.put('/api/bugs/:id/jira', (req, res) => {
   const id = req.params.id;
   const raw = String(req.body?.key ?? '').trim();
   const key = (/(?:\/browse\/|selectedIssue=)([A-Z][A-Z0-9_]*-\d+)/i.exec(raw)?.[1] ?? raw).toUpperCase();
-  if (key && !/^[A-Z][A-Z0-9_]*-\d+$/.test(key)) return res.status(400).json({ error: 'Enter a Jira issue key like STS-123, or paste the issue link' });
+  if (key && !/^[A-Z][A-Z0-9_]*-\d+$/.test(key)) return res.status(400).json({ error: 'Enter a Jira issue key like PROJ-123, or paste the issue link' });
   const previous = (db.prepare('SELECT issue_key FROM bug_jira WHERE test_case_id = ?').get(id) as Row | undefined)?.issue_key ?? null;
   if (key === (previous ?? '')) return res.json({ ok: true, key: previous });
   const at = new Date().toISOString();

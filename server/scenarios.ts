@@ -6,6 +6,7 @@ import { groupsForExport, joinNames } from './groups';
 import { codesOf, storyCriteria } from './story-refs';
 import { clip } from './ai';
 import { trailOf } from './sprints';
+import * as project from './project';
 
 // Test scenarios: high-level descriptions of the functionality to test, written from the user stories of the chosen
 // group(s) once a sprint's stories are final. Not pre-generated: the tester picks groups and presses Generate. Every
@@ -20,7 +21,7 @@ CREATE TABLE IF NOT EXISTS test_scenario_sets (
 `);
 
 const LAYOUT = path.resolve(__dirname, 'templates', 'test-scenario-layout.xlsx');
-const PROJECT = 'AP Stock Transfer System';
+const PROJECT = project.projectName();
 const PRIORITIES = ['High', 'Medium', 'Low'];
 type Row = Record<string, any>;
 
@@ -71,7 +72,7 @@ export function deleteScenarioSet(id: number) {
 
 // ---- generation ----
 
-// code = the story's Jira key (STS-40); requirement = its BRD code(s) (SL-004), what the scenario rows show, or the Jira key
+// code = the story's Jira key (PROJ-40); requirement = its BRD code(s) (SL-004), what the scenario rows show, or the Jira key
 // when the story has no BRD code yet.
 interface StoryInput { code: string; requirement: string; title: string; story: string; criteria: { n: number; text: string }[]; inScope: string; outScope: string; notes: string; cases: Row[] }
 
@@ -95,7 +96,7 @@ function storiesOf(groupIds: number[], groupNames: string[]): { stories: StoryIn
     for (const code of [...byCode.keys()].filter(Boolean)) {
       const trail = trailOf(db.prepare('SELECT sprints FROM user_stories WHERE code = ?').get(code) as Row | undefined);
       if (!trail.length || trail.some((e) => sprints.includes(sprintNo(e.sprint)))) continue;
-      skipped.push(`${code} (${trail.map((e) => e.sprint.replace(/^STS\s+/i, '')).join(', ')})`);
+      skipped.push(`${code} (${trail.map((e) => e.sprint.replace(/^[A-Z][A-Z0-9]*\s+(?=Sprint\b)/i, '')).join(', ')})`);
       byCode.delete(code);
     }
   }
@@ -112,7 +113,7 @@ function storiesOf(groupIds: number[], groupNames: string[]): { stories: StoryIn
 
 const NO_CODE = 'NONE'; // the prompt's code for the cases with no requirement ID
 
-const SYSTEM = `You are a senior QA analyst writing TEST SCENARIOS for "${PROJECT}" (a Flutter web app with PingOne login).
+const SYSTEM = `You are a senior QA analyst writing TEST SCENARIOS for ${project.appLabel()}.
 A test scenario is a HIGH-LEVEL description of a functionality or feature to be tested - not a step-by-step test case.
 You get one or more user stories. Answer from the text given only: do not use tools or read files.
 From each user story (its acceptance criteria, scope and notes) write the scenarios a tester must cover:

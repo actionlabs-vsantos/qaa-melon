@@ -30,7 +30,7 @@ export function parseRefs(s: unknown): StoryRef[] {
   return out;
 }
 
-// Older codes of each story (SL-007 -> STS-40) and the story each ticket story belongs to (STS-212 -> STS-28).
+// Older codes of each story (SL-007 -> PROJ-40) and the story each ticket story belongs to (PROJ-212 -> PROJ-28).
 let names: { alias: Map<string, string>; parent: Map<string, string>; brd: Map<string, string[]> } | null = null;
 const storyNames = () => {
   if (names) return names;

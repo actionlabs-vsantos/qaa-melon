@@ -20,7 +20,7 @@ function save(blob: Blob, name: string) {
 
 export default function TestDataExport({ onClose }: { onClose: () => void }) {
   const [picked, setPicked] = usePersisted<string[]>('testdata.categories', []);
-  const [info, setInfo] = usePersisted('testdata.info', { projectName: 'AP Stock Transfer System', projectDescription: '', preparedBy: '', reviewedBy: '' });
+  const [info, setInfo] = usePersisted('testdata.info', { projectName: '', projectDescription: '', preparedBy: '', reviewedBy: '' });
   const [plan, setPlan] = useState<TestDataPlan | null>(null);
   const [rows, setRows] = useState<TestDataRow[]>([]);
   const [err, setErr] = useState<string | null>(null);
@@ -39,7 +39,7 @@ export default function TestDataExport({ onClose }: { onClose: () => void }) {
 
   const toggle = (c: string) => setPicked(picked.includes(c) ? picked.filter((p) => p !== c) : [...picked, c]);
   const edit = (i: number, patch: Partial<TestDataRow>) => { setEdited(true); setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r))); };
-  const defaultName = `${info.projectName.trim() || 'AP STS'} Test Data ${new Date().toISOString().slice(0, 10)}`;
+  const defaultName = `${info.projectName.trim() || 'Melon QA'} Test Data ${new Date().toISOString().slice(0, 10)}`;
 
   const generate = async () => {
     setBuilding(true); setErr(null);

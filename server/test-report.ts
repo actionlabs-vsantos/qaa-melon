@@ -13,6 +13,7 @@ import {
   BUCKETS, Bucket, Counts, executedOf, Snapshot, SnapCase, SnapDefect, Change, CHANGE_LABEL, BUCKET_LABEL, Bottleneck,
   diffCases, lastReport, reportOn, getReport,insertReport, insertCorrection, insertDateCorrection, dateCorrections, insertDefectAddition, defectAdditions,
 } from './test-report-store';
+import * as project from './project';
 
 // Test Execution Report (Export results -> Test Report). The team's "Test Report Template" .xlsx (newest in AI Terminal ->
 // Project knowledge) is the template: the project information and the Executive Summary come from the dialog, the rest is
@@ -78,7 +79,7 @@ export interface ReportInput {
   info?: { projectName?: string; testLead?: string; phase?: string; status?: string; plannedStart?: string; plannedEnd?: string; actualStart?: string; actualEnd?: string };
   summary?: string;
   bottlenecks?: { bottleneck?: string; impact?: string; recommendation?: string }[];
-  /** A Jira sprint ("STS Sprint 4"): the Defect Summary lists every Bug ticket of that sprint (open or closed, linked to a
+  /** A Jira sprint ("Sprint 4"): the Defect Summary lists every Bug ticket of that sprint (open or closed, linked to a
    *  case or not; cancelled ones left out), as in the Defect Tracker export. */
   sprintBugs?: string;
 }
@@ -108,7 +109,7 @@ function currentPeriod(requested?: string, groupIds: number[] = []) {
 }
 
 /** The Test Execution Summary row of each case: its Jira ticket (story title) instead of its module. The case's own story
- *  is the first ticket of its Requirement IDs; later ones are cross-references (UAT feedback "STS-26, STS-221/AC1" ->
+ *  is the first ticket of its Requirement IDs; later ones are cross-references (UAT feedback "PROJ-26, PROJ-221/AC1" ->
  *  Stock Subscriptions), else its module. rowOrder: row name -> Jira key number, rows without a ticket last. The Test
  *  Case export uses the same rows. */
 export function ticketRows(cases: Row[]) {
@@ -120,7 +121,7 @@ export function ticketRows(cases: Row[]) {
     const best = (refsOf.get(c.id) ?? []).find((r) => titles.get(r)) ?? '';
     const row = best ? titles.get(best)! : String(c.module || 'Other');
     rowOf.set(c.id, row);
-    rowOrder.set(row, Math.min(rowOrder.get(row) ?? 1e9, /^STS-\d+$/.test(best) ? Number(best.slice(4)) : 1e9));
+    rowOrder.set(row, Math.min(rowOrder.get(row) ?? 1e9, /^[A-Z][A-Z0-9]*-\d+$/.test(best) ? Number(best.split('-')[1]) : 1e9));
   }
   return { rowOf, rowOrder };
 }
@@ -421,7 +422,7 @@ function bottleneckDrafts(f: Facts) {
   return rows;
 }
 
-const SYSTEM = `You write the narrative parts of a daily Test Report for "AP Stock Transfer System" (a Flutter web app with PingOne login), for project stakeholders.
+const SYSTEM = `You write the narrative parts of a daily Test Report for ${project.appLabel()}, for project stakeholders.
 Each report covers the period since the previous report; the earlier reports are kept in the history, so write about THIS period only and do not repeat their history.
 You get the facts as JSON: the counts per module, what was executed in the period, the case status changes since the previous report, test preparation work, open defects, blocked cases with their reasons and the previous report's bottlenecks.
 - "summary": plain text, the Executive Summary. Start with the line "Detailed Summary of what was tested today:", then 2-6 "- " bullets (what was executed in the period by module, results, test preparation work if any, one line of overall progress and rates). If there is a previous report, then an empty line, "Changes since the last report (<its date>):" and "- " bullets of the status changes (regressions first; "- No test case status changed." if none). Then an empty line, "Next Steps:" and 2-6 "- " bullets. Use only the facts given; cite case IDs as ranges like "TC-101 to TC-105".
@@ -495,7 +496,7 @@ function snapshotOf(f: Facts, body: ReportInput): Snapshot {
     allDefects: f.defects.map((d) => ({ defectId: d.defectId, status: d.status, open: d.open })),
     defectTotals: { total: f.defects.length, open: f.defects.filter((d) => d.open).length },
     info: {
-      projectName: info.projectName ?? 'AP Stock Transfer System', testLead: info.testLead || f.reporter, phase: info.phase ?? '', status,
+      projectName: info.projectName || project.projectName(), testLead: info.testLead || f.reporter, phase: info.phase ?? '', status,
       plannedStart: isDay(info.plannedStart) ? info.plannedStart : '', plannedEnd: isDay(info.plannedEnd) ? info.plannedEnd : '',
       actualStart: isDay(info.actualStart) ? info.actualStart : f.firstRun, actualEnd: isDay(info.actualEnd) ? info.actualEnd : status === 'Completed' ? f.lastRun : '',
     },
@@ -780,7 +781,7 @@ const clean = (s: string) => s.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').repla
 function fileNameOf(s: Snapshot, suffix = '') {
   const raw = clean(s.name.replace(/\.xlsx$/i, ''));
   const groups = clean(joinNames(s.scope.names));
-  return `${raw || `${groups ? `${groups} ` : 'AP STS '}Test Report ${s.reportDate}${suffix}`}.xlsx`;
+  return `${raw || `${groups ? `${groups} ` : `${project.projectName()} `}Test Report ${s.reportDate}${suffix}`}.xlsx`;
 }
 
 /** body.sprintBugs: the Defect Summary gets every Bug ticket of that Jira sprint the report does not list yet (open ones

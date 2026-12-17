@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { db } from './db';
 
-// User Access Management (UAM) track. UAM-001, UAM-002, ... are test cases that check the roles of the STS app work as
+// User Access Management (UAM) track. UAM-001, UAM-002, ... are test cases that check the roles of the app under test work as
 // intended: what each role can see and do, role assignment rules, combined roles, SoD and sign-in per role. They are kept
 // apart from the Test cases tab (own table, own tab, ID prefix UAM). Every edit is kept in uam_changes, which is
 // append-only like the other histories.

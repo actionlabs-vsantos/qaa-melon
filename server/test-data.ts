@@ -76,12 +76,8 @@ function seed() {
     try { baseUrl = fs.readFileSync(path.resolve(__dirname, '..', '.env'), 'utf8').match(/^BASE_URL=(.+)$/m)?.[1].trim() ?? ''; } catch { /* no .env */ }
   }
   const items: [string, string, string, string][] = [
-    ['Environments', 'STS web (Dev)', baseUrl, 'BASE_URL in .env, used by every automation run. PingOne login.'],
+    ['Environments', 'App (Dev)', baseUrl, 'BASE_URL in .env, used by every automation run.'],
     ['Accounts', 'Admin', '', 'Automation signs in with STS_USERNAME / STS_PASSWORD from .env.'],
-    ['Accounts', 'User (role)', 'mrap_test1@aboitizpower.com', 'Shown in STS as virgelio.santos_actionlabs+admin@aboitizpower.com. Shared test password: TEST_USER_PASSWORD in .env or the default in tests/helpers/testUsers.ts.'],
-    ['Accounts', 'First Level Approver', 'mrap_test2@aboitizpower.com', 'Shown in STS as virgelio.santos_actionlabs+user@aboitizpower.com. Same shared password.'],
-    ['Accounts', 'Second Level Approver', 'mrap_test3@aboitizpower.com', 'Shown in STS as virgelio.santos_actionlabs+qa@aboitizpower.com. Same shared password.'],
-    ['Accounts', 'Viewer', 'mrap_test4@aboitizpower.com', 'Shown in STS as virgelio.santos_actionlabs+tester@aboitizpower.com. Same shared password.'],
     ['Input formats', 'Generated names / usernames', '<purpose><MMDDHHmm>  e.g. newuser10130103', 'Max 16 characters before the @domain. humanId() in tests/helpers/testData.ts.'],
   ];
   const now = new Date().toISOString();

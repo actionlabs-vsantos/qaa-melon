@@ -165,7 +165,7 @@ function issueOf(i: Row, base: string, acField: string) {
     description: toText(f.description), acceptance: acField ? toText(f[acField]) : '',
     resolution: String(f.resolution?.name ?? ''), parent: String(f.parent?.key ?? ''),
     parentType: String(f.parent?.fields?.issuetype?.name ?? ''), parentSummary: String(f.parent?.fields?.summary ?? ''),
-    // Linked issues with their type, e.g. the story a bug was found in ("relates to STS-50").
+    // Linked issues with their type, e.g. the story a bug was found in ("relates to PROJ-50").
     links: ((f.issuelinks ?? []) as Row[]).map((l) => l.outwardIssue ?? l.inwardIssue).filter(Boolean)
       .map((o: Row) => ({ key: String(o.key), type: String(o.fields?.issuetype?.name ?? '') })),
   };
@@ -266,7 +266,7 @@ export async function sprintLists() {
 }
 
 export async function getIssue(key: string) {
-  if (!/^[A-Z][A-Z0-9_]*-\d+$/i.test(key)) throw new JiraError(400, 'Issue key must look like STS-61');
+  if (!/^[A-Z][A-Z0-9_]*-\d+$/i.test(key)) throw new JiraError(400, 'Issue key must look like PROJ-61');
   const c = config();
   const raw = await jiraGet(`/rest/api/2/issue/${encodeURIComponent(key.toUpperCase())}?fields=${fieldList(c.acField)},comment`);
   // The comment thread often holds the BA's confirmations, oldest first.

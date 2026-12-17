@@ -124,7 +124,7 @@ export default function App() {
   const caseLinks = cases.map((c) => c.id + c.requirement_ids).join();
   useEffect(() => { api.userStories().then((r) => setStoryRows(r.stories)).catch(() => {}); }, [caseLinks]);
   const stories = useMemo(() => storyRows.filter((s) => s.total > 0), [storyRows]);
-  // A filter saved before the stories moved to their Jira keys (TR-003) still finds its story (STS-28).
+  // A filter saved before the stories moved to their Jira keys (TR-003) still finds its story (PROJ-28).
   const storyRow = storyF ? storyRows.find((s) => s.code === storyF || (s.aliases ?? '').split(', ').includes(storyF)) : undefined;
   const storyCode = storyRow?.code ?? storyF;
   const storyIds = useMemo(() => (storyRow ? new Set(storyRow.caseIds ?? []) : null), [storyRow]);
@@ -195,7 +195,7 @@ export default function App() {
     <div className="app">
       <header>
         <div>
-          <h1>AP Stock Transfer System</h1>
+          <h1>Melon QA</h1>
           <p className="sub">Test automation dashboard</p>
         </div>
         <div className="actions">

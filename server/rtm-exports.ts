@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { db, DATA_DIR } from './db';
 
-// History of the STS RTM workbooks (Export results -> STS RTM): every downloaded file is kept as it was generated,
+// History of the RTM workbooks (Export results -> RTM): every downloaded file is kept as it was generated,
 // so an earlier RTM can be downloaded again exactly as it was sent, even after the results have moved on.
 db.exec(`
 CREATE TABLE IF NOT EXISTS rtm_exports (

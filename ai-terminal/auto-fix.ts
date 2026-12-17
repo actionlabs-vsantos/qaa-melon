@@ -32,7 +32,7 @@ Nobody is watching this session and nobody can answer questions or approve anyth
 by a fixed policy; anything outside it is refused (and listed in the report). Do not ask; work within the policy.
 
 For EVERY failed case listed in the message, decide one verdict:
-- "app-bug": the STS app does not do what the test case's expected result says. Leave the test alone.
+- "app-bug": the app under test does not do what the test case's expected result says. Leave the test alone.
 - "automation-fixed" / "automation-not-fixed": the test itself is wrong: a selector or locator that no longer matches, a value
   read from the wrong field, a page that moved to another sidebar menu, a missing wait, outdated test data.
 - "environment": PingOne sign-in, network, backend errors or slow data: not the case itself.

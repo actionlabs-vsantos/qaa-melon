@@ -3,33 +3,33 @@
  * Read or write the tester's user stories in the QA dashboard (User stories tab). Reference material: open a story only
  * when the user asks about it (alignment / scope checks, writing test cases from it).
  *
- * There is one story per Jira ticket, keyed by the ticket (STS-40). An older code of a story (SL-007) works everywhere too.
+ * There is one story per Jira ticket, keyed by the ticket (PROJ-40). An older code of a story (SL-007) works everywhere too.
  *
  *   node ai-terminal/tools/user-story.cjs list                    every story with BRD code, title, status, case counts, AC coverage
- *   node ai-terminal/tools/user-story.cjs show STS-40             story, acceptance criteria with their linked cases, gaps, linked cases
- *   node ai-terminal/tools/user-story.cjs show STS-40 --full      ...plus the full text of every linked test case (for alignment checks)
- *   node ai-terminal/tools/user-story.cjs history STS-40          every change to the story (old -> new, reason)
- *   node ai-terminal/tools/user-story.cjs update STS-40 <patch.json>
- *   node ai-terminal/tools/user-story.cjs create STS-173 <patch.json>
- *   node ai-terminal/tools/user-story.cjs rename SL-007 STS-40 "reason"   move a story to a new key; the old code stays as an alias
+ *   node ai-terminal/tools/user-story.cjs show PROJ-40             story, acceptance criteria with their linked cases, gaps, linked cases
+ *   node ai-terminal/tools/user-story.cjs show PROJ-40 --full      ...plus the full text of every linked test case (for alignment checks)
+ *   node ai-terminal/tools/user-story.cjs history PROJ-40          every change to the story (old -> new, reason)
+ *   node ai-terminal/tools/user-story.cjs update PROJ-40 <patch.json>
+ *   node ai-terminal/tools/user-story.cjs create PROJ-173 <patch.json>
+ *   node ai-terminal/tools/user-story.cjs rename SL-007 PROJ-40 "reason"   move a story to a new key; the old code stays as an alias
  *   node ai-terminal/tools/user-story.cjs sprints [--sync]       sprint calendar and each story's sprint trail (--sync: read the Jira board now)
  *
  * patch.json: { "reason": "why", "fields": { "title": "...", "story": "As a ... I want ... so that ...",
  *   "criteria": [{ "n": 1, "text": "kept / reworded AC1" }, { "text": "a new criterion" }],
  *   "in_scope": "...", "out_scope": "...", "notes": "...", "source": "...", "status": "Draft|Confirmed|Changed|Dropped",
- *   "jira_key": "STS-42" (the story's Jira issue; "" = not linked), "brd_code": "SL-004" (the code in the ticket's title; several
+ *   "jira_key": "PROJ-42" (the story's Jira issue; "" = not linked), "brd_code": "SL-004" (the code in the ticket's title; several
  *   tickets can share one), "aliases": "SL-007" (older codes that test cases may still use),
- *   "sprints": [{ "sprint": "STS Sprint 1" }, { "sprint": "STS Sprint 2", "carried": true }] } }
+ *   "sprints": [{ "sprint": "Sprint 1" }, { "sprint": "Sprint 2", "carried": true }] } }
  * "criteria" replaces the whole list: keep each existing criterion with its "n", leave "n" out for new ones; a criterion
  * left out is removed (its number is never reused). "sprints" replaces the sprint trail (oldest first; carried = moved
  * into that sprint unfinished). New board sprints are added to the trail by the sync. Every change is kept in the story history.
  *
- * Test cases link to a story through Requirement IDs: "STS-40" (whole story) or "STS-40/AC3" / "STS-40/AC3, AC4" (criteria).
+ * Test cases link to a story through Requirement IDs: "PROJ-40" (whole story) or "PROJ-40/AC3" / "PROJ-40/AC3, AC4" (criteria).
  * Older codes keep working: "SL-007/AC3" is the same link.
  *
  * Tickets that continue a story's AC numbers: a new Jira ticket normally has its own criteria (AC1, AC2...). Only when criteria
- * of an existing story moved to it, use "parent_code": e.g. STS-212 { "fields": { "parent_code": "STS-28", ... } }. Its criteria
- * then continue STS-28's numbers ("STS-212/AC12" and "TR-003/AC12" are the same link). Giving "n" of a criterion that STS-28 (or
+ * of an existing story moved to it, use "parent_code": e.g. PROJ-212 { "fields": { "parent_code": "PROJ-28", ... } }. Its criteria
+ * then continue PROJ-28's numbers ("PROJ-212/AC12" and "TR-003/AC12" are the same link). Giving "n" of a criterion that PROJ-28 (or
  * another of its tickets) holds moves that criterion to this row.
  */
 const fs = require('node:fs');
